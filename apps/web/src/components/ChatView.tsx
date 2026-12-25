@@ -361,7 +361,6 @@ import {
 } from "./chat/composerPromptHistory";
 import { DraftGroupPicker } from "./chat/DraftGroupPicker";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
-import { ChatTree } from "./chat/ChatTree";
 import { DraftHeroScene } from "./chat/DraftHeroScene";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
@@ -4282,7 +4281,7 @@ export default function ChatView(props: ChatViewProps) {
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
-              {isDraftHeroState ? <DraftHeroScene /> : embedded ? null : <ChatTree />}
+              {isDraftHeroState ? <DraftHeroScene /> : null}
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   turnNavigationRef={turnNavigationRef}
