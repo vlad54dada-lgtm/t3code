@@ -177,7 +177,11 @@ import {
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
-import { SidebarThreadLastMessage, SidebarThreadWorkSummary } from "./SidebarThreadWorkSummary";
+import {
+  SidebarThreadHelperModels,
+  SidebarThreadLastMessage,
+  SidebarThreadWorkSummary,
+} from "./SidebarThreadWorkSummary";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 
 // The fields thread rows show. Provider status pushes refresh `checkedAt`,
@@ -438,6 +442,10 @@ function SidebarThreadTooltip({
             </div>
           </div>
         ) : null}
+        <SidebarThreadHelperModels
+          thread={thread}
+          providerEntryByInstanceId={providerEntryByInstanceId}
+        />
         {previousProviderNames.length > 0 ? (
           <div className="flex min-w-0 items-center gap-2">
             <ArrowRightLeftIcon className="size-3 shrink-0 stroke-muted-foreground" />
@@ -870,6 +878,8 @@ export function ThreadTopStatusLabel(props: {
   topStatus: NonNullable<ReturnType<typeof resolveSidebarThreadStatus>["topStatus"]>;
   status: ThreadListStatus;
   thread: Pick<SidebarThreadSummary, "environmentId" | "latestRun" | "runtime">;
+  /** Under a heading that already says it works, the candle and the time are enough. */
+  inWorkingSection?: boolean;
 }) {
   const { topStatus, status, thread } = props;
   const durationStart =
@@ -884,7 +894,15 @@ export function ThreadTopStatusLabel(props: {
       {/* Not a live region: a collapsed sidebar is inert, so
           BackgroundThreadAnnouncer and the open thread's
           timeline speak status changes instead. */}
-      {topStatus.label}
+      <span
+        className={
+          props.inWorkingSection && status === "working" && durationStart !== null
+            ? "sr-only"
+            : undefined
+        }
+      >
+        {topStatus.label}
+      </span>
       {durationStart !== null ? (
         <span aria-hidden>
           <WorkingDuration environmentId={thread.environmentId} startedAt={durationStart} />
@@ -1684,7 +1702,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const statusNode = pendingSync ? (
     <PendingSyncLabel />
   ) : topStatus ? (
-    <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />
+    <ThreadTopStatusLabel
+      topStatus={topStatus}
+      status={status}
+      thread={thread}
+      inWorkingSection={props.section === "working"}
+    />
   ) : null;
   const itemNode = (token: SidebarRowToken): ReactNode => {
     switch (token.id) {
