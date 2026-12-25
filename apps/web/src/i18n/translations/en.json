@@ -21309,8 +21309,6 @@
   "a87b04f683521ecf": "Lead",
   "25fb99970b7ccd9e": "Maker",
   "898246ed3f8e95f5": "Reviewer",
-  "86546c0b4a66955d": "Second version",
-  "80374fec4c8d4be2": "Helper",
   "0d3c18666db35887": ["Group actions for ", ["name"]],
   "e63f39d2dec63ede": "Unpin group",
   "9f574222c0dc9b59": "Pin group",
@@ -21337,17 +21335,6 @@
     ["usage"],
     " while this machine is overloaded. Stopping it helps the rest."
   ],
-  "1e873c0ae926ec7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " terminal process running"],
-        "other": [["count"], " terminal processes running"]
-      }
-    ]
-  ],
-  "5b43574dce682f85": "Error occurred",
   "f923e3ed6cf7fd31": "Snooze thread",
   "ecd366946bf65035": "Question",
   "9440a93941cd8f94": "Setting up",
@@ -21387,14 +21374,6 @@
   "2e39e8c8279662d7": "Wake thread now",
   "a8f30f631e2b010e": "Waiting to sync with its environment",
   "374dac09151d4578": "Pending",
-  "aca5896600bf173e": "You're currently checked out on another branch.",
-  "f3e8ac2b1320c301": [
-    "Handed off from ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "4b53176b7af3d87a": "Snooze thread",
   "9f20632581a1de90": "Pin",
   "fcd14f3717170dae": "Unpin",
@@ -21457,11 +21436,6 @@
       }
     ]
   ],
-  "33aadec695745716": [
-    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
-  ],
-  "9bc731a171a3bf95": "in progress",
-  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "62a4b690f72cf210": "working",
   "bf329a153c13bd27": ["finished", " ", { "i": 1, "v": "v" }],
   "f0888e5d2c463943": "not called yet",

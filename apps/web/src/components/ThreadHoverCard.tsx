@@ -37,13 +37,10 @@ export function ThreadHoverCardTrigger({
 
 export function ThreadHoverCard({
   title,
-  lead,
   children,
   footer,
 }: {
   title: string;
-  /** Drawn between the title and the rows. */
-  lead?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 }) {
@@ -55,7 +52,6 @@ export function ThreadHoverCard({
       >
         {title}
       </div>
-      {lead}
       <div className="grid gap-1.5 pl-0.5 text-xs text-muted-foreground">{children}</div>
       {footer}
     </div>

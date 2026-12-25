@@ -21465,8 +21465,6 @@
   "a87b04f683521ecf": "Lead",
   "25fb99970b7ccd9e": "Maker",
   "898246ed3f8e95f5": "Reviewer",
-  "86546c0b4a66955d": "Second version",
-  "80374fec4c8d4be2": "Helper",
   "0d3c18666db35887": ["Gruppåtgärder för ", ["name"]],
   "e63f39d2dec63ede": "Lossa grupp",
   "9f574222c0dc9b59": "Fäst grupp",
@@ -21493,17 +21491,6 @@
     ["usage"],
     " medan den här datorn är överbelastad. Att stoppa den hjälper resten."
   ],
-  "1e873c0ae926ec7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " terminalprocess körs"],
-        "other": [["count"], " terminalprocesser körs"]
-      }
-    ]
-  ],
-  "5b43574dce682f85": "Ett fel uppstod",
   "f923e3ed6cf7fd31": "Snooza tråd",
   "ecd366946bf65035": "Question",
   "9440a93941cd8f94": "Konfigurerar",
@@ -21543,14 +21530,6 @@
   "2e39e8c8279662d7": "Väck tråden nu",
   "a8f30f631e2b010e": "Väntar på synkronisering med sin miljö",
   "374dac09151d4578": "Väntar",
-  "aca5896600bf173e": "Du har en annan gren utcheckad just nu.",
-  "f3e8ac2b1320c301": [
-    "Överlämnad från ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "4b53176b7af3d87a": "Snooza tråd",
   "9f20632581a1de90": "Fäst",
   "fcd14f3717170dae": "Lossa",
@@ -21613,11 +21592,6 @@
       }
     ]
   ],
-  "33aadec695745716": [
-    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
-  ],
-  "9bc731a171a3bf95": "in progress",
-  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "62a4b690f72cf210": "working",
   "bf329a153c13bd27": ["finished", " ", { "i": 1, "v": "v" }],
   "f0888e5d2c463943": "not called yet",

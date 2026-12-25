@@ -21573,8 +21573,6 @@
   "a87b04f683521ecf": "Lead",
   "25fb99970b7ccd9e": "Maker",
   "898246ed3f8e95f5": "Reviewer",
-  "86546c0b4a66955d": "Second version",
-  "80374fec4c8d4be2": "Helper",
   "0d3c18666db35887": ["Acciones del grupo ", ["name"]],
   "e63f39d2dec63ede": "Desfijar grupo",
   "9f574222c0dc9b59": "Fijar grupo",
@@ -21601,17 +21599,6 @@
     ["usage"],
     " mientras esta máquina está sobrecargada. Detenerlo ayuda al resto."
   ],
-  "1e873c0ae926ec7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " proceso de terminal en ejecución"],
-        "other": [["count"], " procesos de terminal en ejecución"]
-      }
-    ]
-  ],
-  "5b43574dce682f85": "Se produjo un error",
   "f923e3ed6cf7fd31": "Posponer hilo",
   "ecd366946bf65035": "Question",
   "9440a93941cd8f94": "Preparando",
@@ -21651,14 +21638,6 @@
   "2e39e8c8279662d7": "Reactivar hilo ahora",
   "a8f30f631e2b010e": "Esperando para sincronizar con su entorno",
   "374dac09151d4578": "Pendiente",
-  "aca5896600bf173e": "Ahora mismo tienes otra rama en el checkout.",
-  "f3e8ac2b1320c301": [
-    "Traspasado desde ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "4b53176b7af3d87a": "Posponer hilo",
   "9f20632581a1de90": "Fijar",
   "fcd14f3717170dae": "Desfijar",
@@ -21721,11 +21700,6 @@
       }
     ]
   ],
-  "33aadec695745716": [
-    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
-  ],
-  "9bc731a171a3bf95": "in progress",
-  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "62a4b690f72cf210": "working",
   "bf329a153c13bd27": ["finished", " ", { "i": 1, "v": "v" }],
   "f0888e5d2c463943": "not called yet",

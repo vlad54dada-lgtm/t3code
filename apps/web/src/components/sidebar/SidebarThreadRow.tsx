@@ -8,7 +8,6 @@ import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { projectIconTintClassName } from "../../projectIconColors";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { requestCustomSnooze } from "../customSnoozeDialogStore";
-import { useSupportsMultiplePullRequests } from "~/hooks/useSupportsMultiplePullRequests";
 import { useDeadlinePassed } from "~/hooks/useDeadline";
 import { resolveThreadCurrentPullRequestLink } from "@t3tools/client-runtime/thread-pull-requests";
 import { useDraggable } from "@dnd-kit/core";
@@ -43,10 +42,8 @@ import type { TimestampFormat } from "@t3tools/contracts/settings";
 import {
   AlarmClockIcon,
   AlarmClockOffIcon,
-  ArrowRightLeftIcon,
   BotIcon,
   CheckIcon,
-  CircleAlertIcon,
   CircleCheckIcon,
   CircleDotDashedIcon,
   ClockIcon,
@@ -54,7 +51,6 @@ import {
   PinIcon,
   PinOffIcon,
   SquarePenIcon,
-  TerminalIcon,
   Undo2Icon,
   UnplugIcon,
   XIcon,
@@ -71,7 +67,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { msg, T, useGT, useMessages, Var, plural, part, n } from "gt-react";
+import { msg, T, useGT, useMessages, plural, part, n } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 
@@ -121,15 +117,11 @@ import {
   useSidebarRowSubscriptionLease,
   setFileDragActive,
 } from "../Sidebar.logic";
-import { resolveLocalCheckoutBranchMismatch } from "../BranchToolbar.logic";
 import {
   ThreadLinkedIssueBadgeControl,
   ThreadPullRequestBadgeControl,
-  ThreadPullRequestsMiniList,
   ThreadWorktreeIndicator,
   prStatusIndicator,
-  terminalStatusFromRunningIds,
-  type TerminalStatusIndicator,
   useLinkedThreadPullRequestWithSupport,
   ThreadSearchPullRequestNumber,
 } from "../ThreadStatusIndicators";
@@ -140,12 +132,7 @@ import {
   type SnoozePreset,
 } from "../Sidebar.snooze";
 import { useQuietThreadShell } from "../../state/entities";
-import {
-  ProjectFavicon,
-  ProjectIconGlyph,
-  ThreadGroupIcon,
-  type ProjectFaviconProject,
-} from "../ProjectFavicon";
+import { ProjectFavicon, ProjectIconGlyph, ThreadGroupIcon } from "../ProjectFavicon";
 import { withPresetIcon } from "../../threadGroupPresets";
 import { threadTitleIcon } from "../../threadTitleIcon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
@@ -157,10 +144,7 @@ import { InlineButton } from "../ui/button";
 import { Kbd } from "../ui/kbd";
 import { Menu, MenuItem, MenuItemDetail, MenuPopup, MenuSeparator, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import {
-  SidebarThreadHostPressureIcon,
-  SidebarThreadHostPressureLine,
-} from "./SidebarThreadHostPressure";
+import { SidebarThreadHostPressureIcon } from "./SidebarThreadHostPressure";
 import { MiddleTruncate } from "../ui/middle-truncate";
 import {
   resolveSidebarRowLines,
@@ -173,7 +157,6 @@ import {
 import { ActivityShimmerOverlay } from "../chat/TimelineRowParts";
 import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { useThreadHasUnsentDraft } from "../../composerDraftStore";
-import { SidebarThreadLastMessage, SidebarThreadWorkSummary } from "./SidebarThreadWorkSummary";
 import { SidebarThreadCrew } from "./SidebarThreadCrew";
 import { useThreadIntentPrefetch } from "./useThreadIntentPrefetch";
 
@@ -258,18 +241,6 @@ function WorkingDurationLabel(props: { environmentId: EnvironmentId; startedMs: 
   return <span className="tabular-nums">{formatWorkingDurationLabel(shownMs, messages)}</span>;
 }
 
-function terminalProcessLabel(count: number, resolve: MessageResolver): string {
-  return resolve(
-    msg`${plural(
-      { count },
-      {
-        one: part`${{ count }} terminal process running`,
-        other: part`${{ count }} terminal processes running`,
-      },
-    )}`,
-  );
-}
-
 // The compact provider's account tab ring reaches past the icon's right edge, and the tab hangs
 // below it. A clipped line ending in it keeps room past its right edge without moving its items.
 const LINE_BADGE_ROOM_CLASS_NAME = "-mr-0.75 pr-0.75";
@@ -302,126 +273,14 @@ export function SidebarProviderIcon(props: {
   );
 }
 
-function SidebarThreadTooltip({
-  thread,
-  project,
-  projectIconFallbacks,
-  projectDisplayName,
-  providerEntryByInstanceId,
-  modelInstanceId,
-  branchMismatch,
-  terminalStatus,
-  terminalProcessCount,
-}: {
+function SidebarThreadTooltip(props: {
   thread: SidebarThreadSummary;
-  project: ProjectFaviconProject | null;
-  projectIconFallbacks: ReadonlyArray<ProjectFaviconProject>;
-  projectDisplayName: string | null;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
-  modelInstanceId: string;
-  branchMismatch: {
-    threadBranch: string;
-    currentBranch: string;
-  } | null;
-  terminalStatus: TerminalStatusIndicator | null;
-  terminalProcessCount: number;
 }) {
-  const previousProviderNames = thread.providerInstanceHistory
-    .filter((instanceId) => instanceId !== modelInstanceId)
-    .map((instanceId) => providerEntryByInstanceId.get(instanceId)?.displayName ?? instanceId);
-  const supportsMultiplePullRequests = useSupportsMultiplePullRequests(thread.environmentId);
-  const gt = useGT();
-  const m = useMessages();
   return (
-    <>
-      <ThreadHoverCard
-        title={thread.title}
-        lead={
-          <>
-            <SidebarThreadWorkSummary thread={thread} />
-            <SidebarThreadCrew
-              thread={thread}
-              providerEntryByInstanceId={providerEntryByInstanceId}
-            />
-          </>
-        }
-        footer={
-          supportsMultiplePullRequests && thread.pullRequests.length > 0 ? (
-            <div className="border-t border-border/60 pt-2 pl-0.5 text-xs text-muted-foreground">
-              <ThreadPullRequestsMiniList
-                environmentId={thread.environmentId}
-                projectId={thread.projectId}
-                pullRequests={thread.pullRequests}
-              />
-            </div>
-          ) : null
-        }
-      >
-        {projectDisplayName ? (
-          <div className="flex min-w-0 items-center gap-2">
-            {project ? (
-              <ProjectFavicon
-                project={project}
-                fallbackProjects={projectIconFallbacks}
-                className="size-3 shrink-0"
-              />
-            ) : null}
-            <div
-              className="min-w-0 truncate text-foreground/75"
-              dir={textDirection(projectDisplayName)}
-            >
-              {projectDisplayName}
-            </div>
-          </div>
-        ) : null}
-        <SidebarThreadHostPressureLine environmentId={thread.environmentId} threadId={thread.id} />
-        {branchMismatch ? (
-          <div className="flex min-w-0 items-start gap-2 text-warning">
-            <CircleAlertIcon aria-hidden className="mt-0.5 size-3 shrink-0 stroke-current" />
-            <div className="min-w-0 flex-1 wrap-break-word">
-              <T>You're currently checked out on another branch.</T>
-            </div>
-          </div>
-        ) : null}
-        {previousProviderNames.length > 0 ? (
-          <div className="flex min-w-0 items-center gap-2">
-            <ArrowRightLeftIcon className="size-3 shrink-0 stroke-muted-foreground" />
-            <div className="min-w-0 truncate text-foreground/75">
-              <T>
-                Handed off from <Var>{previousProviderNames.join(", ")}</Var>
-              </T>
-            </div>
-          </div>
-        ) : null}
-        {terminalStatus ? (
-          <div className="flex min-w-0 items-center gap-2">
-            <TerminalIcon
-              aria-hidden
-              className={cn("size-3 shrink-0", terminalStatus.colorClass)}
-            />
-            <div className="min-w-0 truncate text-foreground/75">
-              {terminalProcessLabel(terminalProcessCount, m)}
-            </div>
-          </div>
-        ) : null}
-        {thread.runtime?.lastError ? (
-          <div
-            className={cn(
-              "flex min-w-0 items-center gap-2",
-              thread.runtime.lastErrorClass === "usage_limit" ? "text-warning" : "text-error",
-            )}
-          >
-            <CircleAlertIcon className="size-3 shrink-0 stroke-current" />
-            <div className="min-w-0 truncate">
-              {thread.runtime.lastErrorClass === "usage_limit"
-                ? gt`Usage limit reached`
-                : gt`Error occurred`}
-            </div>
-          </div>
-        ) : null}
-        <SidebarThreadLastMessage thread={thread} />
-      </ThreadHoverCard>
-    </>
+    <ThreadHoverCard title={props.thread.title}>
+      <SidebarThreadCrew {...props} />
+    </ThreadHoverCard>
   );
 }
 
@@ -1057,8 +916,6 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     environmentId: thread.environmentId,
     threadId: thread.id,
   });
-  const terminalStatus = terminalStatusFromRunningIds(runningTerminalIds, messages);
-  const terminalProcessCount = runningTerminalIds.length;
   const hasUnsentDraft = useThreadHasUnsentDraft(props.isRouteThread ? null : threadRef);
   const handleDiscardDraftClick = (event: ReactMouseEvent) => {
     event.preventDefault();
@@ -1112,28 +969,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     shouldRecedeThreadListRow({ status, isUnread, isWoke, isActive: props.isActive, isSelected });
   const isWokeStatus = topStatus?.icon === "woke";
 
-  const branchMismatch = resolveLocalCheckoutBranchMismatch({
-    effectiveEnvMode: thread.worktreePath === null ? "local" : "worktree",
-    activeWorktreePath: thread.worktreePath,
-    activeThreadBranch: thread.branch,
-    currentGitBranch: visibleGitStatus?.refName ?? null,
-  });
   const prStatus = prStatusIndicator(pr, linkedPullRequestStatus?.sourceControlProvider, messages);
-
-  const modelInstanceId = thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId;
 
   const projectIconFallbacks = props.projectIconFallbacks ?? [];
   const detailsTooltip = (
     <SidebarThreadTooltip
-      thread={checkoutThread}
-      project={props.project}
-      projectIconFallbacks={projectIconFallbacks}
-      projectDisplayName={props.projectDisplayName}
+      thread={thread}
       providerEntryByInstanceId={props.providerEntryByInstanceId}
-      modelInstanceId={modelInstanceId}
-      branchMismatch={branchMismatch}
-      terminalStatus={terminalStatus}
-      terminalProcessCount={terminalProcessCount}
     />
   );
 
@@ -2332,7 +2174,6 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
   ) => void;
   onFileDropThreads: (threadRef: ScopedThreadRef, files: File[]) => void;
 }) {
-  const messages = useMessages();
   const thread =
     useQuietThreadShell(scopeThreadRef(props.thread.environmentId, props.thread.id)) ??
     props.thread;
@@ -2355,38 +2196,7 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
     setDragNodeRef(row);
     return leaseRowRef(row);
   };
-  const gitCwd = thread.worktreePath ?? props.project?.workspaceRoot ?? null;
-  const branchTarget =
-    leaseLiveStatus && (thread.branch != null || thread.worktreePath !== null) && gitCwd !== null
-      ? { environmentId: thread.environmentId, cwd: gitCwd }
-      : null;
-  const gitStatus = useEnvironmentQuery(
-    branchTarget === null
-      ? null
-      : vcsEnvironment.branch({
-          environmentId: branchTarget.environmentId,
-          input: { cwd: branchTarget.cwd },
-        }),
-  );
-  useAtomMount(vcsBranchRevalidation(branchTarget));
-  const visibleGitStatus = useRetainedValue(
-    JSON.stringify([thread.environmentId, gitCwd]),
-    gitStatus.data,
-  );
-  const checkoutThread = withoutRemovedCheckout(thread, visibleGitStatus, props.project);
   const projectIconFallbacks = props.projectIconFallbacks ?? [];
-  const branchMismatch = resolveLocalCheckoutBranchMismatch({
-    effectiveEnvMode: thread.worktreePath === null ? "local" : "worktree",
-    activeWorktreePath: thread.worktreePath,
-    activeThreadBranch: thread.branch,
-    currentGitBranch: visibleGitStatus?.refName ?? null,
-  });
-  const modelInstanceId = thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId;
-  const runningTerminalIds = useThreadRunningTerminalIds({
-    environmentId: thread.environmentId,
-    threadId: thread.id,
-  });
-  const terminalStatus = terminalStatusFromRunningIds(runningTerminalIds, messages);
   const [isFileDragOver, setIsFileDragOver] = useState(false);
   const onFileDropThreads = props.onFileDropThreads;
   const fileDropHandlers = makeWorkspaceFileDropHandlers({
@@ -2406,15 +2216,8 @@ export const SidebarSearchResultRow = memo(function SidebarSearchResultRow(props
       <ThreadHoverCardTrigger
         card={
           <SidebarThreadTooltip
-            thread={checkoutThread}
-            project={props.project}
-            projectIconFallbacks={projectIconFallbacks}
-            projectDisplayName={props.projectDisplayName}
+            thread={thread}
             providerEntryByInstanceId={props.providerEntryByInstanceId}
-            modelInstanceId={modelInstanceId}
-            branchMismatch={branchMismatch}
-            terminalStatus={terminalStatus}
-            terminalProcessCount={runningTerminalIds.length}
           />
         }
         render={

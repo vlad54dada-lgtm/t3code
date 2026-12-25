@@ -29,28 +29,14 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { getTriggerDisplayModelName } from "../chat/providerIconUtils";
 import type { SidebarProviderEntry } from "./SidebarThreadRow";
 
-const LISTED_SUBAGENTS = 4;
-
 const ROLE_LABELS = {
   lead: msg({ context: "role of an agent: runs the project and hands out work" })`Lead`,
   maker: msg({ context: "role of an agent: does the work of this thread" })`Maker`,
   reviewer: msg({ context: "role of an agent: checks the maker's work" })`Reviewer`,
-  second: msg({ context: "role of an agent: makes another version of the work" })`Second version`,
-  helper: msg({ context: "role of an agent: helps the maker" })`Helper`,
 };
-type Role = keyof typeof ROLE_LABELS;
 
-// A subagent has no role of its own, so the first words of its title name it.
-const SUBAGENT_ROLES: ReadonlyArray<readonly [Role, RegExp]> = [
-  ["maker", /^(?:мастер|maker|master)(?!\p{L})/iu],
-  ["reviewer", /^(?:провер|ревью|review|check|verif)/iu],
-  ["second", /^(?:втор(?:ой|ая) (?:вариант|версия)|second (?:version|variant))/iu],
-];
-const ROLE_ORDER: ReadonlyArray<Role> = ["maker", "reviewer", "second", "helper"];
-
-function subagentRole(child: OrchestrationV2ThreadShell): Role {
-  return SUBAGENT_ROLES.find(([, title]) => title.test(child.title.trim()))?.[0] ?? "helper";
-}
+// A subagent has no role of its own, so the first word of its title names a reviewer.
+const REVIEWER_TITLE = /^\s*(?:провер|ревью|review|check|verif)/iu;
 
 function finishedAt(child: OrchestrationV2ThreadShell): number {
   return DateTime.toEpochMillis(child.latestRunCompletedAt ?? child.settledAt ?? child.updatedAt);
@@ -89,7 +75,7 @@ function Effort(props: {
 }
 
 function CrewRow(props: {
-  role: Role;
+  role: keyof typeof ROLE_LABELS;
   instanceId: ProviderInstanceId;
   selection: ModelSelection;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
@@ -140,7 +126,7 @@ function CrewRow(props: {
   );
 }
 
-/** Who works in a thread: the project's lead, the thread's own model, and its subagents by role. */
+/** Who works on a thread: the project's lead, the thread's own model, and its latest reviewer. */
 export function SidebarThreadCrew(props: {
   thread: SidebarThreadSummary;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
@@ -152,38 +138,29 @@ export function SidebarThreadCrew(props: {
   const threads = useQuietThreadShells();
 
   const isLead = isLeadThreadTitle(thread.title);
-  const leads = isLead
-    ? []
-    : threads.filter(
-        (candidate) =>
-          candidate.environmentId === thread.environmentId &&
-          candidate.projectId === thread.projectId &&
-          isLeadThreadTitle(candidate.title),
-      );
-  const lead = leads.find((candidate) => candidate.pinnedAt !== null) ?? leads[0];
+  const leads = threads.filter(
+    (candidate) =>
+      candidate.environmentId === thread.environmentId &&
+      candidate.projectId === thread.projectId &&
+      isLeadThreadTitle(candidate.title),
+  );
+  const lead = isLead
+    ? thread
+    : (leads.find((candidate) => candidate.pinnedAt !== null) ?? leads[0]);
 
-  const ownModel = thread.modelSelection.model;
-  const latest = new Map<string, { role: Role; child: OrchestrationV2ThreadShell; at: number }>();
-  for (const child of children) {
-    const role = subagentRole(child);
-    const { model } = child.modelSelection;
-    // The thread's own row already stands for its model making and helping.
-    if (model === ownModel && (role === "maker" || role === "helper")) continue;
-    const at = delegatedChildIsWorking(child) ? Number.POSITIVE_INFINITY : finishedAt(child);
-    const key = `${role} ${model}`;
-    const known = latest.get(key);
-    if (known === undefined || at > known.at) latest.set(key, { role, child, at });
-  }
-  const crew = [...latest.values()]
-    .toSorted(
-      (a, b) =>
-        ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) ||
-        (a.at === b.at ? 0 : b.at - a.at),
-    )
-    .slice(0, LISTED_SUBAGENTS);
+  const reviewer = children
+    .filter((child) => REVIEWER_TITLE.test(child.title))
+    .map((child) => ({
+      child,
+      at: delegatedChildIsWorking(child) ? Number.POSITIVE_INFINITY : finishedAt(child),
+    }))
+    .reduce<{ child: OrchestrationV2ThreadShell; at: number } | null>(
+      (latest, candidate) => (latest === null || candidate.at > latest.at ? candidate : latest),
+      null,
+    );
 
   return (
-    <div className="flex min-w-60 flex-col gap-2 border-t border-border/60 pt-2 pb-0.5 pl-0.5 text-xs text-muted-foreground">
+    <div className="flex min-w-60 flex-col gap-2 border-t border-border/60 pt-2 text-xs text-muted-foreground">
       {lead ? (
         <CrewRow
           role="lead"
@@ -192,22 +169,23 @@ export function SidebarThreadCrew(props: {
           providerEntryByInstanceId={providerEntryByInstanceId}
         />
       ) : null}
-      <CrewRow
-        role={isLead ? "lead" : "maker"}
-        instanceId={thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId}
-        selection={thread.modelSelection}
-        providerEntryByInstanceId={providerEntryByInstanceId}
-      />
-      {crew.map(({ role, child, at }) => (
+      {isLead ? null : (
         <CrewRow
-          key={child.id}
-          role={role}
-          instanceId={child.providerInstanceId}
-          selection={child.modelSelection}
+          role="maker"
+          instanceId={thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId}
+          selection={thread.modelSelection}
           providerEntryByInstanceId={providerEntryByInstanceId}
-          effortKnown={!isProviderNativeSubagentThread(child)}
+        />
+      )}
+      {isLead ? null : reviewer ? (
+        <CrewRow
+          role="reviewer"
+          instanceId={reviewer.child.providerInstanceId}
+          selection={reviewer.child.modelSelection}
+          providerEntryByInstanceId={providerEntryByInstanceId}
+          effortKnown={!isProviderNativeSubagentThread(reviewer.child)}
         >
-          {at === Number.POSITIVE_INFINITY ? (
+          {reviewer.at === Number.POSITIVE_INFINITY ? (
             <span className="flex items-center gap-0.5 text-info-foreground">
               <CandleIcon aria-hidden className="size-3.5" />
               <T context="a model in the thread hover card">working</T>
@@ -219,7 +197,7 @@ export function SidebarThreadCrew(props: {
                 finished{" "}
                 <Var>
                   {formatRelativeTimeLabel(
-                    new Date(at).toISOString(),
+                    new Date(reviewer.at).toISOString(),
                     Date.parse(`${nowMinute}:00.000Z`),
                     m,
                   )}
@@ -228,8 +206,7 @@ export function SidebarThreadCrew(props: {
             </span>
           )}
         </CrewRow>
-      ))}
-      {lead && !crew.some(({ role }) => role === "reviewer") ? (
+      ) : lead ? (
         <div className="flex items-center gap-2.5">
           <SearchCheckIcon aria-hidden className="size-4.5 shrink-0" />
           <div>

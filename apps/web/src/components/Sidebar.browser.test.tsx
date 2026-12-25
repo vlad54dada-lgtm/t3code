@@ -60,7 +60,6 @@ import type { Project } from "../types";
 import Sidebar from "./Sidebar";
 import { THREAD_JUMP_HINT_SHOW_DELAY_MS } from "./Sidebar.logic";
 import { SortableThreadRow } from "./sidebar/SidebarThreadRow";
-import { SharedTooltipProvider } from "./ui/shared-tooltip";
 import { SidebarProvider } from "./ui/sidebar";
 
 vi.mock(import("../state/olderSettledShelf"), async (original) => {
@@ -1518,30 +1517,6 @@ describe("sidebar thread group collapse", () => {
     await userEvent.click(heading("snoozed"));
     await expect.element(heading("snoozed")).toHaveAttribute("aria-expanded", "true");
     expect(heading("active").getAttribute("aria-expanded")).toBe("true");
-  });
-});
-
-describe("sidebar thread hover card", () => {
-  it("lays a right-to-left project name out right to left", async () => {
-    const projectName = "حاسوب المكتب الرئيسي في الطابق الثاني";
-    const activeProject = { ...project("active"), title: projectName };
-    vi.mocked(useProjects).mockReturnValue([activeProject]);
-    vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(activeProject.id, 0)]);
-    await using screen = await render(
-      <SharedTooltipProvider>
-        <SidebarProvider>
-          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
-        </SidebarProvider>
-      </SharedTooltipProvider>,
-    );
-
-    await userEvent.hover(screen.getByText("Thread 0").first());
-
-    const cardLine = () =>
-      Array.from(document.querySelectorAll('[data-slot="tooltip-popup"] .truncate')).find(
-        (element) => element.textContent === projectName,
-      );
-    await expect.poll(() => cardLine()?.getAttribute("dir")).toBe("rtl");
   });
 });
 

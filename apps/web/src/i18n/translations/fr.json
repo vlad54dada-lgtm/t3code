@@ -21694,8 +21694,6 @@
   "a87b04f683521ecf": "Lead",
   "25fb99970b7ccd9e": "Maker",
   "898246ed3f8e95f5": "Reviewer",
-  "86546c0b4a66955d": "Second version",
-  "80374fec4c8d4be2": "Helper",
   "0d3c18666db35887": ["Actions du groupe ", ["name"]],
   "e63f39d2dec63ede": "Désépingler le groupe",
   "9f574222c0dc9b59": "Épingler le groupe",
@@ -21722,17 +21720,6 @@
     ["usage"],
     " alors que cette machine est surchargée. L’arrêter aide les autres."
   ],
-  "1e873c0ae926ec7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " processus de terminal en cours"],
-        "other": [["count"], " processus de terminal en cours"]
-      }
-    ]
-  ],
-  "5b43574dce682f85": "Une erreur s’est produite",
   "f923e3ed6cf7fd31": "Reporter le fil",
   "ecd366946bf65035": "Question",
   "9440a93941cd8f94": "Configuration",
@@ -21772,14 +21759,6 @@
   "2e39e8c8279662d7": "Réveiller le fil maintenant",
   "a8f30f631e2b010e": "En attente de synchronisation avec son environnement",
   "374dac09151d4578": "En attente",
-  "aca5896600bf173e": "Vous êtes actuellement sur une autre branche.",
-  "f3e8ac2b1320c301": [
-    "Transféré depuis ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "4b53176b7af3d87a": "Reporter le fil",
   "9f20632581a1de90": "Épingler",
   "fcd14f3717170dae": "Désépingler",
@@ -21842,11 +21821,6 @@
       }
     ]
   ],
-  "33aadec695745716": [
-    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
-  ],
-  "9bc731a171a3bf95": "in progress",
-  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "62a4b690f72cf210": "working",
   "bf329a153c13bd27": ["finished", " ", { "i": 1, "v": "v" }],
   "f0888e5d2c463943": "not called yet",

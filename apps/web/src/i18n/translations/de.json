@@ -21666,8 +21666,6 @@
   "a87b04f683521ecf": "Lead",
   "25fb99970b7ccd9e": "Maker",
   "898246ed3f8e95f5": "Reviewer",
-  "86546c0b4a66955d": "Second version",
-  "80374fec4c8d4be2": "Helper",
   "0d3c18666db35887": ["Gruppenaktionen für ", ["name"]],
   "e63f39d2dec63ede": "Gruppe loslösen",
   "9f574222c0dc9b59": "Gruppe anheften",
@@ -21694,17 +21692,6 @@
     ["usage"],
     ", während dieser Rechner überlastet ist. Ihn zu stoppen hilft den übrigen."
   ],
-  "1e873c0ae926ec7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Terminal-Prozess läuft"],
-        "other": [["count"], " Terminal-Prozesse laufen"]
-      }
-    ]
-  ],
-  "5b43574dce682f85": "Fehler aufgetreten",
   "f923e3ed6cf7fd31": "Thread zurückstellen",
   "ecd366946bf65035": "Question",
   "9440a93941cd8f94": "Wird eingerichtet",
@@ -21744,14 +21731,6 @@
   "2e39e8c8279662d7": "Thread jetzt aufwecken",
   "a8f30f631e2b010e": "Wartet auf die Synchronisierung mit seiner Umgebung",
   "374dac09151d4578": "Ausstehend",
-  "aca5896600bf173e": "Du hast gerade einen anderen Branch ausgecheckt.",
-  "f3e8ac2b1320c301": [
-    "Übergeben von ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "4b53176b7af3d87a": "Thread zurückstellen",
   "9f20632581a1de90": "Anheften",
   "fcd14f3717170dae": "Loslösen",
@@ -21814,11 +21793,6 @@
       }
     ]
   ],
-  "33aadec695745716": [
-    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
-  ],
-  "9bc731a171a3bf95": "in progress",
-  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "62a4b690f72cf210": "working",
   "bf329a153c13bd27": ["finished", " ", { "i": 1, "v": "v" }],
   "f0888e5d2c463943": "not called yet",
