@@ -423,7 +423,7 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
       >
         <CandleIcon
           aria-hidden
-          className={cn("size-4 shrink-0 self-center", agents && "-me-1 ms-1")}
+          className={cn("size-5 shrink-0 self-center", agents && "-me-1 ms-1")}
         />
         {agents ? (
           <WorkDisclosure

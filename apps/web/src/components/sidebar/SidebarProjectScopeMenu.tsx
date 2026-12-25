@@ -77,6 +77,8 @@ export interface SidebarProjectScopeMenuProps {
   readonly onChangeEnvironmentFilter: (next: ReadonlySet<EnvironmentId>) => void;
   readonly scopeGroups: readonly SidebarProjectSnapshot[];
   readonly scopedProjectGroups: readonly SidebarProjectSnapshot[];
+  /** What the listed threads are doing, under the project name. */
+  readonly activity: string;
   readonly projectScopeKeys: readonly string[];
   readonly showProjectEnvironments: boolean;
   readonly primaryEnvironmentId: EnvironmentId | null;
@@ -98,6 +100,7 @@ export function SidebarProjectScopeMenu({
   onChangeEnvironmentFilter,
   scopeGroups,
   scopedProjectGroups,
+  activity,
   projectScopeKeys,
   showProjectEnvironments,
   primaryEnvironmentId,
@@ -278,6 +281,7 @@ export function SidebarProjectScopeMenu({
         render={
           <SidebarMenuButton
             variant="outline"
+            size="lg"
             aria-label={
               filtered
                 ? gt`${{ projects: projectLabel }} · ${{ environments: environmentLabel }}`
@@ -298,7 +302,7 @@ export function SidebarProjectScopeMenu({
                 <ProjectFavicon
                   project={project}
                   fallbackProjects={groupIconFallbacks(project.memberProjects, project)}
-                  className="size-3.5"
+                  className="size-4"
                 />
               </span>
             ))}
@@ -311,16 +315,21 @@ export function SidebarProjectScopeMenu({
                 scopedProjectGroups[0].memberProjects,
                 scopedProjectGroups[0],
               )}
-              className="size-4"
+              className="size-5"
             />
           </span>
         ) : (
-          <FolderIcon className="size-4" />
+          <FolderIcon className="size-5" />
         )}
-        <span className="min-w-0 flex-1 truncate text-sidebar-foreground">
-          {scopedProjectGroups.length > 0
-            ? scopedProjectGroups.map((project) => project.displayName).join(", ")
-            : gt`All projects`}
+        <span className="flex min-w-0 flex-1 flex-col ps-0.5">
+          <span className="truncate font-semibold text-sidebar-foreground">
+            {scopedProjectGroups.length > 0
+              ? scopedProjectGroups.map((project) => project.displayName).join(", ")
+              : gt`All projects`}
+          </span>
+          <span className="truncate text-xs text-sidebar-muted-foreground tabular-nums">
+            {activity}
+          </span>
         </span>
         {filtered ? (
           <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />

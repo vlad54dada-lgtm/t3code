@@ -1,29 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
-import type { ProjectIconColor, ThreadGroup } from "@t3tools/contracts";
-import { msg, useGT, useMessages } from "gt-react";
+import type { ThreadGroup } from "@t3tools/contracts";
+import { useGT, useMessages } from "gt-react";
 
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { useEnvironments } from "~/state/environments";
 import { environmentThreadShells } from "~/state/threads";
 import { textDirection } from "~/textDirection";
+import { presetThreadGroups } from "~/threadGroupPresets";
 import { ThreadGroupIcon } from "../ProjectFavicon";
 import { Toggle } from "../ui/toggle";
-
-// Fixed ids, so the same chip always sends to the same group.
-const PRESET_GROUPS: ReadonlyArray<{
-  readonly id: string;
-  readonly name: string;
-  readonly icon: string;
-  readonly color: ProjectIconColor;
-}> = [
-  { id: "preset-story", name: msg("Story"), icon: "book-open", color: "amber" },
-  { id: "preset-art", name: msg("Art"), icon: "palette", color: "rose" },
-  { id: "preset-code", name: msg("Code"), icon: "braces", color: "sky" },
-  { id: "preset-levels", name: msg("Levels"), icon: "map", color: "emerald" },
-  { id: "preset-sound", name: msg("Sound"), icon: "music", color: "violet" },
-  { id: "preset-testing", name: msg("Testing"), icon: "bug", color: "orange" },
-];
 
 /** Chips under a new thread's composer that choose the thread group it starts in. */
 export function DraftGroupPicker({ draftId }: { readonly draftId: DraftId }) {
@@ -40,14 +26,7 @@ export function DraftGroupPicker({ draftId }: { readonly draftId: DraftId }) {
       .threadGroupsEnabled === true;
   if (!enabled) return null;
 
-  const presets = PRESET_GROUPS.map(
-    (preset): ThreadGroup =>
-      listed.find((group) => group.id === preset.id) ?? {
-        id: preset.id,
-        name: m(preset.name),
-        icon: { kind: "lucide", name: preset.icon, color: preset.color },
-      },
-  );
+  const presets = presetThreadGroups(m, listed);
   const presetIds = new Set(presets.map((group) => group.id));
   const groups = [...presets, ...listed.filter((group) => !presetIds.has(group.id))];
 
@@ -77,7 +56,7 @@ export function DraftGroupPicker({ draftId }: { readonly draftId: DraftId }) {
           pressed={selected?.id === group.id}
           onPressedChange={(pressed) => choose(pressed ? group : null)}
         >
-          <ThreadGroupIcon icon={group.icon} className="size-3.5" />
+          <ThreadGroupIcon icon={group.icon} className="size-4" />
           <span className="max-w-40 truncate" dir={textDirection(group.name)}>
             {group.name}
           </span>

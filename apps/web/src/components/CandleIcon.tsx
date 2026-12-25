@@ -7,7 +7,7 @@ export function CandleIcon(props: SVGProps<SVGSVGElement>) {
       <path
         d="M4.5 9.5h5v7h-5zM3 16.5h8M7 9.5V8"
         strokeWidth="1.3"
-        className="stroke-muted-foreground"
+        className="stroke-foreground/70"
       />
       <path
         d="M7 .8c1.7 2.2 2.3 3.5 2.3 4.7a2.3 2.3 0 0 1-4.6 0C4.700 4.300 5.300 3 7 .8z"

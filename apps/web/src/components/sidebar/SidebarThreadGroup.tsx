@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
+import { withPresetIcon } from "../../threadGroupPresets";
 import { ThreadGroupIcon } from "../ProjectFavicon";
 import { projectIconTintClassName } from "../../projectIconColors";
 import {
@@ -56,7 +57,7 @@ import {
   SIDEBAR_SORTABLE_DRAG_DISABLED,
   SIDEBAR_SORTABLE_DRAG_ENABLED,
   SnoozeWakeLabel,
-  TopStatusIcon,
+  ThreadStatusMark,
   resolveThreadStatusPresentation,
 } from "./SidebarThreadRow";
 import { Button } from "../ui/button";
@@ -164,7 +165,7 @@ function sidebarOutlines(
       const icon = groupIcons.get(groupId);
       const outline = {
         id,
-        group: icon ? { ...group, icon } : group,
+        group: withPresetIcon(icon ? { ...group, icon } : group),
         section,
         members,
         partial:
@@ -350,7 +351,7 @@ export function SidebarThreadGroup(props: {
       ref={setNodeRef}
       // The gap above is padding: the drag preview sums row heights and ignores margins.
       className={cn(
-        "group/thread-group relative flex h-9 shrink-0 list-none items-center pt-1",
+        "group/thread-group relative flex h-10 shrink-0 list-none items-center pt-1",
         props.tint &&
           cn(
             "isolate before:absolute before:inset-x-0 before:top-1 before:bottom-0 before:-z-10 before:rounded-t-md",
@@ -391,18 +392,14 @@ export function SidebarThreadGroup(props: {
         aria-expanded={!collapsed}
         onClick={props.onToggle}
         className={cn(
-          // The count ends where the rows' status icons end. A touch screen shows the menu button beside it.
-          "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 group-any-hover/thread-group:pe-14 any-pointer-coarse:pe-16 text-left text-sm font-medium outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-          menuOpen && "pe-14",
+          // The end padding holds the plus and the chevron. A touch screen shows the menu button too.
+          "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md ps-2 pe-15 any-pointer-coarse:pe-21 text-left text-sm font-semibold outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
           active
             ? "text-sidebar-foreground"
             : "text-sidebar-foreground/75 hover:text-sidebar-foreground",
         )}
       >
-        <ChevronDownIcon
-          className={cn("size-3 shrink-0 text-icon-muted", collapsed && "-rotate-90")}
-        />
-        {group.icon ? <ThreadGroupIcon icon={group.icon} className="size-4 shrink-0" /> : null}
+        <ThreadGroupIcon icon={group.icon} className="size-4.5 shrink-0" />
         <SharedTooltipTrigger
           render={
             <span
@@ -437,17 +434,14 @@ export function SidebarThreadGroup(props: {
         ) : null}
         <span
           className={cn(
-            "flex min-w-3 justify-center text-xs font-normal text-secondary-label tabular-nums not-any-pointer-coarse:group-has-[[data-sidebar-action-for]:focus-visible]/thread-group:opacity-0 not-any-pointer-coarse:group-any-hover/thread-group:opacity-0",
+            "flex min-w-3 items-center justify-center gap-1.5 text-xs font-normal text-secondary-label tabular-nums not-any-pointer-coarse:group-has-[[data-sidebar-action-for]:focus-visible]/thread-group:opacity-0 not-any-pointer-coarse:group-any-hover/thread-group:opacity-0",
             menuOpen && "not-any-pointer-coarse:opacity-0",
           )}
         >
           {status ? (
             <>
-              <TopStatusIcon
-                icon={status.icon}
-                className={status.icon === "waiting" ? "text-info-foreground" : status.className}
-              />
-              <span className="sr-only">{status.label}</span>
+              <ThreadStatusMark status={status} />
+              {members.length > 1 ? members.length : null}
             </>
           ) : (
             <>
@@ -456,6 +450,13 @@ export function SidebarThreadGroup(props: {
             </>
           )}
         </span>
+        <ChevronDownIcon
+          aria-hidden
+          className={cn(
+            "absolute end-2.5 size-3.5 shrink-0 text-icon-muted",
+            collapsed && "-rotate-90 rtl:rotate-90",
+          )}
+        />
       </button>
       <Menu
         open={menuOpen}
@@ -467,13 +468,7 @@ export function SidebarThreadGroup(props: {
           setMenuOpen(open);
         }}
       >
-        {/* Sits over the count, which hides while this shows. The open menu takes the hover. */}
-        <span
-          className={cn(
-            "absolute top-1 right-0.5 bottom-0 flex items-center opacity-0 group-any-hover/thread-group:opacity-100 has-[:focus-visible]:opacity-100 any-pointer-coarse:opacity-100 sm:right-1",
-            menuOpen && "opacity-100",
-          )}
-        >
+        <span className="absolute end-7 top-1 bottom-0 flex flex-row-reverse items-center">
           <Button
             data-sidebar-action-for={id}
             size="icon-xs"
@@ -493,18 +488,26 @@ export function SidebarThreadGroup(props: {
           >
             <PlusIcon />
           </Button>
-          <MenuTrigger
-            render={
-              <Button
-                data-sidebar-action-for={id}
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt`Group actions for ${{ name: group.name }}`}
-              />
-            }
+          {/* Sits over the count, which hides while this shows. The open menu takes the hover. */}
+          <span
+            className={cn(
+              "flex opacity-0 group-any-hover/thread-group:opacity-100 has-[:focus-visible]:opacity-100 any-pointer-coarse:opacity-100",
+              menuOpen && "opacity-100",
+            )}
           >
-            <EllipsisIcon />
-          </MenuTrigger>
+            <MenuTrigger
+              render={
+                <Button
+                  data-sidebar-action-for={id}
+                  size="icon-xs"
+                  variant="ghost-muted"
+                  aria-label={gt`Group actions for ${{ name: group.name }}`}
+                />
+              }
+            >
+              <EllipsisIcon />
+            </MenuTrigger>
+          </span>
         </span>
         <MenuPopup
           align={menuPoint ? "start" : "end"}
@@ -616,6 +619,32 @@ export function SidebarThreadGroup(props: {
           </MenuItem>
         </MenuPopup>
       </Menu>
+    </li>
+  );
+}
+
+/** A preset group with no open threads: its heading alone, which starts the first one. */
+export function SidebarEmptyGroup(props: {
+  group: ThreadGroup;
+  onNewThread: (group: ThreadGroup) => void;
+}) {
+  const gt = useGT();
+  const { group } = props;
+  return (
+    <li className="flex h-10 shrink-0 list-none pt-1">
+      <button
+        type="button"
+        data-sidebar-row={`preset:${group.id}`}
+        aria-label={gt`New thread in ${{ name: group.name }}`}
+        onClick={() => props.onNewThread(group)}
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-md ps-2 pe-8.5 text-left text-sm font-semibold text-sidebar-foreground/75 outline-none hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        <ThreadGroupIcon icon={group.icon} className="size-4.5 shrink-0" />
+        <span className="min-w-0 flex-1 truncate" dir={textDirection(group.name)}>
+          {group.name}
+        </span>
+        <PlusIcon aria-hidden className="size-3.5 shrink-0 text-icon-muted" />
+      </button>
     </li>
   );
 }

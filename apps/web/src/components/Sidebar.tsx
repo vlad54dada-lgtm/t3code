@@ -229,6 +229,7 @@ import {
   useThreadJumpHintsVisible,
   type SidebarListItem,
   type SidebarSection,
+  type SidebarListMarker,
 } from "./Sidebar.logic";
 import {
   createSidebarCollisionDetection,
@@ -255,6 +256,8 @@ import { blockConfirmationShortcut, isInsideKeybindingCapture } from "../shortcu
 import { Button } from "./ui/button";
 import { SidebarContent, SidebarGroup, SidebarMenuButton, useSidebarMobile } from "./ui/sidebar";
 import { textDirection } from "../textDirection";
+import { presetThreadGroups } from "../threadGroupPresets";
+import { resolveThreadListRowStatus } from "@t3tools/client-runtime/state/thread-status";
 import {
   joinableGroups,
   openThreadGroupDialog,
@@ -264,6 +267,7 @@ import {
 import {
   outlineGroupId,
   outlineSection,
+  SidebarEmptyGroup,
   SidebarThreadGroup,
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
@@ -406,6 +410,29 @@ function SidebarSortableContext({
 const EMPTY_PROVIDER_ENTRIES: ReadonlyMap<string, SidebarProviderEntry> = new Map();
 const EMPTY_THREADS: readonly EnvironmentThreadShell[] = [];
 const EMPTY_DRAFT_IDS: readonly DraftId[] = [];
+
+const SHELF_MARKERS: ReadonlySet<SidebarListMarker> = new Set([
+  "working-header",
+  "snoozed-header",
+  "settled-header",
+  "settled-placeholder",
+]);
+
+function resolveSidebarActivity(
+  threads: ReadonlyArray<EnvironmentThreadShell>,
+  gt: ReturnType<typeof useGT>,
+) {
+  let working = 0;
+  let questions = 0;
+  for (const thread of threads) {
+    const status = resolveThreadListRowStatus(thread);
+    if (status === "working" || status === "preparing") working += 1;
+    else if (["input", "action", "approval", "request"].includes(status)) questions += 1;
+  }
+  if (working > 0 && questions > 0) return gt`Working: ${{ working }}, questions: ${{ questions }}`;
+  if (working > 0) return gt`Working: ${{ working }}`;
+  return questions > 0 ? gt`Questions: ${{ questions }}` : gt`All quiet`;
+}
 
 const REVEAL_ROW_CLASS_NAME =
   "flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-left text-sm text-sidebar-muted-foreground hover:bg-sidebar-row-hover hover:text-sidebar-foreground aria-disabled:cursor-default";
@@ -3692,6 +3719,37 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     scopeGroups.length,
     projectGroups.length,
   );
+  const startThreadInGroup = useStableCallback((group: ThreadGroup) => {
+    if (isMobile) setOpenMobile(false);
+    const currentProjectRef = resolveThreadActionProjectRef({
+      ...newThreadContext,
+      activeThread: newThreadContext.activeThread ?? undefined,
+    });
+    const [entry] =
+      scopedProjectGroups.length > 0
+        ? buildSidebarProjectPickerEntries({
+            groups: scopedProjectGroups,
+            preferredProjectRef: currentProjectRef,
+          })
+        : [];
+    const projectRef = entry
+      ? scopeProjectRef(entry.targetProject.environmentId, entry.targetProject.id)
+      : currentProjectRef;
+    if (projectRef) void handleNewThread(projectRef, { group });
+    else openCommandPalette({ open: "new-thread-in" });
+  });
+  const openThreads = [...pinnedThreads, ...activeThreads, ...workingThreads];
+  const listedGroupIds = new Set(openThreads.map((thread) => thread.group?.id));
+  const emptyPresetGroups =
+    projectFolders === null &&
+    projects.length > 0 &&
+    [...serverConfigs.values()].some((config) => config.settings?.threadGroupsEnabled)
+      ? presetThreadGroups(
+          messages,
+          threads.flatMap((thread) => thread.group ?? []),
+        ).filter((group) => !listedGroupIds.has(group.id))
+      : [];
+  const activity = resolveSidebarActivity(openThreads, gt);
   const handleNewThreadClick = (event?: ReactMouseEvent) => {
     const scopedProjectRef = resolveScopedNewThreadProjectRef({
       shiftKey: event?.shiftKey ?? false,
@@ -3768,6 +3826,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   onChangeEnvironmentFilter={changeEnvironmentFilter}
                   scopeGroups={scopeGroups}
                   scopedProjectGroups={scopedProjectGroups}
+                  activity={activity}
                   projectScopeKeys={projectScopeKeys}
                   showProjectEnvironments={showProjectEnvironments}
                   primaryEnvironmentId={primaryEnvironmentId}
@@ -3959,7 +4018,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             )
           ) : null}
           {/* A scope can hide every active thread; say so even when its project still has settled ones. */}
-          {showEmptyState ? (
+          {showEmptyState && emptyPresetGroups.length === 0 ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-muted-foreground/60">
               {projects.length === 0 ? (
                 <>
@@ -4090,7 +4149,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                 dragState.targetGroup !== null
                               : null
                           }
-                          activeGroup={outline?.active}
                           groupTint={
                             groupTintEnabled ? groupIconColor(outline?.group.icon) : undefined
                           }
@@ -4194,7 +4252,21 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         onFileDropDraft={handleFileDrop}
                       />,
                     ];
+                    // Empty presets sit above the first ungrouped thread, or above the shelves without one.
+                    const presetRows = emptyPresetGroups.map((group) => (
+                      <SidebarEmptyGroup
+                        key={group.id}
+                        group={group}
+                        onNewThread={startThreadInGroup}
+                      />
+                    ));
                     for (const item of sidebarListItems) {
+                      if (
+                        item.kind === "marker"
+                          ? SHELF_MARKERS.has(item.marker)
+                          : item.section === "active" && item.group === undefined
+                      )
+                        items.push(...presetRows.splice(0));
                       if (item.kind === "group") {
                         const outline = groupOutlines.get(item.key);
                         if (!outline) continue;
@@ -4452,6 +4524,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           break;
                       }
                     }
+                    items.push(...presetRows);
                     return items;
                   })()}
                   {settledShelfExpanded && hiddenSettledCount > 0 ? (
