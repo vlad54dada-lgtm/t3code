@@ -53,7 +53,7 @@ On web and desktop, the list sorts threads by status (**Settings → General →
 - **Working**: Threads that are running, or wait on subagents, watched PRs, or monitors.
 - **Paused**: Snoozed threads.
 
-A thread's group shows as the icon on its card, and the groups have no headings of their own. Turn the setting off to list threads under their groups instead.
+Each card has an icon read from the thread's title: start a title with an emoji to choose it, or T3 Code picks one from the words, such as a palette for **Art**. A thread in a group shows the group's icon instead, and the groups have no headings of their own. Turn the setting off to list threads under their groups instead.
 
 Hover a thread to see how many subagents work in it, how long it has been working, its model, and the agent's last message. While a thread works, a strip above the composer shows the same time and opens **Work progress**.
 

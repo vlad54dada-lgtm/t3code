@@ -143,8 +143,14 @@ import {
   type SnoozePreset,
 } from "../Sidebar.snooze";
 import { useQuietThreadShell } from "../../state/entities";
-import { ProjectFavicon, ThreadGroupIcon, type ProjectFaviconProject } from "../ProjectFavicon";
+import {
+  ProjectFavicon,
+  ProjectIconGlyph,
+  ThreadGroupIcon,
+  type ProjectFaviconProject,
+} from "../ProjectFavicon";
 import { withPresetIcon } from "../../threadGroupPresets";
+import { threadTitleIcon } from "../../threadTitleIcon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
@@ -1399,6 +1405,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
     (["top", "middle", "bottom"] as const).some((line) =>
       props.layout[line].some((token) => token.id === "title" && token.form === "wrap"),
     );
+  const titleIcon = threadTitleIcon(thread.title);
+  // Under a group's icon or without an icon beside it, the title keeps its emoji.
+  const shownTitle =
+    !thread.group &&
+    (variant === "slim" ||
+      (variant === "card" && props.layout.hidden.some((token) => token.id === "projectIcon")))
+      ? titleIcon.title
+      : thread.title;
   const title = isRenaming ? (
     <ThreadRenameInput
       title={renamingTitle}
@@ -1447,9 +1461,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
       dir={textDirection(thread.title)}
     >
-      {thread.title}
+      {shownTitle}
       {isRegeneratingTitle ? (
-        <ActivityShimmerOverlay className="truncate">{thread.title}</ActivityShimmerOverlay>
+        <ActivityShimmerOverlay className="truncate">{shownTitle}</ActivityShimmerOverlay>
       ) : null}
     </span>
   );
@@ -1589,18 +1603,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       )}
     />
   ) : null;
-  // The line under a card's title has no room for the project, so the icon beside both lines names
-  // the thread's group, or its project without one.
+  // The project filter above the list already names the project, so the icon tells threads apart.
   const threadIcon = (className: string) =>
     thread.group ? (
       <ThreadGroupIcon icon={withPresetIcon(thread.group).icon} className={className} />
-    ) : props.project ? (
-      <ProjectFavicon
-        project={props.project}
-        fallbackProjects={projectIconFallbacks}
-        className={className}
-      />
-    ) : null;
+    ) : (
+      <ProjectIconGlyph icon={titleIcon.icon} className={className} />
+    );
   const compactEnvironment =
     props.environmentLabel === null ? null : (
       <SharedTooltipTrigger
