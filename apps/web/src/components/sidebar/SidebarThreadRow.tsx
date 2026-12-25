@@ -2,6 +2,7 @@ import { formatModelSlugName } from "@t3tools/shared/model";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
+import { CandleIcon } from "../CandleIcon";
 import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
@@ -50,7 +51,6 @@ import {
   CheckIcon,
   CircleAlertIcon,
   CircleCheckIcon,
-  CircleDashedIcon,
   CircleDotDashedIcon,
   ClockIcon,
   FolderGit2Icon,
@@ -709,7 +709,7 @@ const dropVerbBadge: Record<SidebarDropVerb, ReactNode> = {
 
 const TOP_STATUS_ICONS = {
   connection: UnplugIcon,
-  working: CircleDashedIcon,
+  working: CandleIcon,
   waiting: CircleDotDashedIcon,
   input: CircleHelpFilledIcon,
   action: UserAlertFilledIcon,

@@ -225,7 +225,7 @@ const SURFACE_DISABLED_REASONS = {
   pullRequest: msg("This thread's branch has no pull request yet."),
   pullRequests: msg("This thread has no linked items."),
   device: msg("Devices are only available from a thread."),
-  subagents: msg("This thread has no subagents yet."),
+  subagents: msg("Work progress starts after the first message."),
   sideChat: msg("Side chats start after the first message."),
 } as const;
 
@@ -252,7 +252,7 @@ const SURFACE_UNAVAILABLE_HINTS = {
   pullRequest: msg("No pull request on this branch yet."),
   pullRequests: msg("No linked items available."),
   device: msg("Available from a thread."),
-  subagents: msg("No subagents in this thread yet."),
+  subagents: msg("Available after the first message."),
   sideChat: msg("Available after the first message."),
 } as const;
 
@@ -459,8 +459,8 @@ function RightPanelEmptyState(props: {
     ...(props.onAddSubagents
       ? [
           {
-            label: msg("Subagents"),
-            description: msg("Watch and open subagents running for this thread."),
+            label: msg("Work progress"),
+            description: msg("Subagents, results and changes in this thread."),
             icon: Bot,
             shortcut: "A",
             available: props.subagentsAvailable,
@@ -682,7 +682,7 @@ function surfaceTitle(
     case "pull-requests":
       return resolve(msg("Linked items"));
     case "subagents":
-      return resolve(msg("Subagents"));
+      return resolve(msg("Work progress"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -1424,7 +1424,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
     ...(props.onAddSubagents
       ? [
           {
-            label: msg("Subagents"),
+            label: msg("Work progress"),
             icon: Bot,
             shortcut: "A",
             available: props.subagentsAvailable === true,

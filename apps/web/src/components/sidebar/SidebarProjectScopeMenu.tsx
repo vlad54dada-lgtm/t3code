@@ -6,7 +6,13 @@ import type {
   ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import { part, plural, T, useGT } from "gt-react";
-import { CheckIcon, FolderIcon, FolderPlusIcon, ListFilterIcon, SettingsIcon } from "lucide-react";
+import {
+  CheckIcon,
+  ChevronsUpDownIcon,
+  FolderIcon,
+  FolderPlusIcon,
+  SettingsIcon,
+} from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
@@ -37,8 +43,8 @@ import {
   ComboboxSearchInput,
   ComboboxTrigger,
 } from "../ui/combobox";
+import { SidebarMenuButton } from "../ui/sidebar";
 import { TooltipScrollDismissArea } from "../ui/tooltip";
-import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
 
 const ALL_PROJECTS_SCOPE_VALUE = "all";
 
@@ -270,8 +276,9 @@ export function SidebarProjectScopeMenu({
     >
       <ComboboxTrigger
         render={
-          <SidebarHeaderIconButton
-            label={
+          <SidebarMenuButton
+            variant="outline"
+            aria-label={
               filtered
                 ? gt`${{ projects: projectLabel }} · ${{ environments: environmentLabel }}`
                 : projectLabel
@@ -308,14 +315,17 @@ export function SidebarProjectScopeMenu({
             />
           </span>
         ) : (
-          <ListFilterIcon className="size-4" />
+          <FolderIcon className="size-4" />
         )}
+        <span className="min-w-0 flex-1 truncate text-sidebar-foreground">
+          {scopedProjectGroups.length > 0
+            ? scopedProjectGroups.map((project) => project.displayName).join(", ")
+            : gt`All projects`}
+        </span>
         {filtered ? (
-          <span
-            aria-hidden
-            className="absolute top-1 right-1 size-1.5 rounded-full bg-warning ring-2 ring-sidebar"
-          />
+          <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-warning" />
         ) : null}
+        <ChevronsUpDownIcon aria-hidden className="size-3.5" />
       </ComboboxTrigger>
       {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
       <ComboboxPopup

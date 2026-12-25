@@ -359,7 +359,9 @@ import {
   buildComposerPromptHistoryEntries,
   type ComposerPromptHistory,
 } from "./chat/composerPromptHistory";
+import { DraftGroupPicker } from "./chat/DraftGroupPicker";
 import { DraftHeroHeadline } from "./chat/DraftHeroHeadline";
+import { DraftHeroScene } from "./chat/DraftHeroScene";
 import { ExpandedImageDialogHost, openExpandedImagePreview } from "./chat/ExpandedImageDialog";
 import { pendingDraftWork } from "./chat/pendingDraftWork";
 import {
@@ -2468,7 +2470,8 @@ export default function ChatView(props: ChatViewProps) {
     childSubagentShells,
     reopenedRemoteTaskIds: reopenedRemoteTasks,
   });
-  const subagentsSurfaceAvailable =
+  const subagentsSurfaceAvailable = isServerThread && activeThreadId !== null;
+  const threadHasSubagents =
     isServerThread &&
     activeThreadId !== null &&
     (pendingSubagentTasks.length > 0 ||
@@ -4041,7 +4044,7 @@ export default function ChatView(props: ChatViewProps) {
       onSendAnnotation={sendPreviewAnnotationStable}
       onCloseSurface={closeRightPanelSurface}
       sideChatParentPanel={sideChatParentPanel}
-      onBackToSubagents={subagentsSurfaceAvailable ? addSubagentsSurfaceStable : undefined}
+      onBackToSubagents={threadHasSubagents ? addSubagentsSurfaceStable : undefined}
       onOpenInMainView={openSurfaceInMainView}
       terminal={{
         launchContext: activeTerminalLaunchContext ?? null,
@@ -4256,6 +4259,7 @@ export default function ChatView(props: ChatViewProps) {
               {...conversationArea}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
+              {isDraftHeroState ? <DraftHeroScene /> : null}
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
                   turnNavigationRef={turnNavigationRef}
@@ -4400,7 +4404,7 @@ export default function ChatView(props: ChatViewProps) {
               data-chat-composer-overlay="true"
               className={
                 isDraftHeroState
-                  ? "pointer-events-none absolute inset-0 z-20 flex flex-col before:basis-[max(0px,calc(50%-5rem))] *:shrink-0 [@media(max-height:34rem)]:before:basis-[max(0px,calc(100%-12rem))]"
+                  ? "pointer-events-none absolute inset-0 z-20 flex flex-col before:basis-[max(0px,calc(50%-5rem))] dark:[@media(min-height:44rem)]:before:basis-[calc(62%-5rem)] *:shrink-0 [@media(max-height:34rem)]:before:basis-[max(0px,calc(100%-12rem))]"
                   : "pointer-events-none absolute inset-x-0 bottom-0 z-20 pt-1.5 sm:pt-2"
               }
             >
@@ -4724,6 +4728,9 @@ export default function ChatView(props: ChatViewProps) {
                         <div className="absolute inset-x-0 top-full flex flex-col gap-1 pt-4 [@media(max-height:34rem)]:static">
                           <ComposerBannerStack items={composerBannerItems} detached />
                         </div>
+                      ) : null}
+                      {isDraftHeroState && draftId && composerBannerItems.length === 0 ? (
+                        <DraftGroupPicker draftId={draftId} />
                       ) : null}
                     </div>
                     <div

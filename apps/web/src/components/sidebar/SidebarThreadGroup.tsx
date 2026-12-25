@@ -36,6 +36,7 @@ import {
   PencilIcon,
   PinIcon,
   PinOffIcon,
+  PlusIcon,
   SquarePenIcon,
   Undo2Icon,
   UngroupIcon,
@@ -391,7 +392,8 @@ export function SidebarThreadGroup(props: {
         onClick={props.onToggle}
         className={cn(
           // The count ends where the rows' status icons end. A touch screen shows the menu button beside it.
-          "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 any-pointer-coarse:pe-9 text-left text-sm font-medium outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md ps-1.5 pe-2.5 group-any-hover/thread-group:pe-14 any-pointer-coarse:pe-16 text-left text-sm font-medium outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          menuOpen && "pe-14",
           active
             ? "text-sidebar-foreground"
             : "text-sidebar-foreground/75 hover:text-sidebar-foreground",
@@ -472,6 +474,25 @@ export function SidebarThreadGroup(props: {
             menuOpen && "opacity-100",
           )}
         >
+          <Button
+            data-sidebar-action-for={id}
+            size="icon-xs"
+            variant="ghost-muted"
+            aria-label={gt`New thread in ${{ name: group.name }}`}
+            title={gt`New thread in group`}
+            onClick={() => {
+              const [destination, ...others] = props.newThreadDestinations();
+              if (destination && others.length === 0) {
+                props.onNewThread(destination.projectRef);
+                return;
+              }
+              setMenuPoint(null);
+              prepareMenu();
+              setMenuOpen(true);
+            }}
+          >
+            <PlusIcon />
+          </Button>
           <MenuTrigger
             render={
               <Button

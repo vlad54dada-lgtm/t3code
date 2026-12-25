@@ -26,6 +26,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import { escapeAsterisksOutsideMath } from "~/markdown/wordsHast";
 import { assetMediaActionsSource } from "./ChatMarkdownMedia";
 import { ChevronDownIcon, ChevronRightIcon, Minimize2Icon, XIcon } from "lucide-react";
+import { CandleIcon } from "../CandleIcon";
 import { Button } from "../ui/button";
 import { getVirtualizedScrollFadeClassName } from "../ui/scroll-area";
 import {
@@ -420,6 +421,10 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
           agents ? "min-h-6 items-center" : "h-6 items-baseline px-1",
         )}
       >
+        <CandleIcon
+          aria-hidden
+          className={cn("size-4 shrink-0 self-center", agents && "-me-1 ms-1")}
+        />
         {agents ? (
           <WorkDisclosure
             label={label}
