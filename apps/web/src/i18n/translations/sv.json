@@ -7914,8 +7914,10 @@
   ],
   "a23adc330fb9a3a3": "Visa mindre",
   "1c8202dc72ed807c": "Fästa",
+  "2c609465bc9ae89d": "Waiting for you",
   "3b9253caa570fffe": "Aktiva",
   "abfca5724188e907": "Arbetar",
+  "765404dfcfb6163b": "Paused",
   "738ac7479292dfc6": "Snoozade",
   "663f4b255cfd45d7": "Klara",
   "3fa8f2db539948b2": "Läser in",
@@ -10416,12 +10418,21 @@
     ["label"],
     " igen för att ta med den i ditt meddelande."
   ],
+  "228ab6d5b04c50ab": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " subagent working"], "other": [["count"], " subagents working"] }
+    ]
+  ],
+  "2be7f9273c3c54d2": "Agent is working",
   "8a2d2c84b7651e57": "Sidochatt väntar",
   "cf1deab87ce46a07": "Subagent väntar",
   "2a2fa55f8a6965af": "Målbeskrivning",
   "80de5b45f1bfe113": "Det gick inte att återuppta målet.",
   "7fd704ecd22e0262": "Det gick inte att rensa målet.",
   "ec4a8e73f4673cde": "Stäng meddelandet om grenbyte",
+  "0a6c5256990680df": "Work progress",
   "c186a804cc67f057": "Öppna godkännande",
   "f7a70ef48552c98f": "Öppna fråga",
   "9ac6bebc42b426de": "Återuppta",
@@ -19224,7 +19235,7 @@
   "cbf6a6bbc17e75e1": "Visa ett popup-meddelande när en annan tråd blir klar, misslyckas eller behöver indata eller godkännande medan appen har fokus.",
   "83ca942c7163904f": "Slå ihop matchande repon från olika miljöer.",
   "609da998ca13521e": "Ordningen på projekt i sidofältets projektväljare och kommandopaletten.",
-  "b4c541137a76b351": "Fäll in arbetande och övervakande trådar i avsnittet Arbetar. De återvänder överst i inkorgen när de behöver dig. Det enkla sidofältet i Labs har inget avsnitt Arbetar.",
+  "4467ee2533adb194": "Sort threads by status: waiting for you at the top, then working, then paused. A thread's group shows as its icon. The boring sidebar in Labs has no such sections.",
   "e815f49e5abedcfd": "Fråga innan en tråd lossas från avsnittet för fästa trådar.",
   "41210f99adeeba78": "Kräv ett andra klick på arkiveringsåtgärden innan en tråd arkiveras.",
   "84f3d2cefc8d2a74": "Fråga innan en tråd och dess chatthistorik tas bort.",
@@ -21597,6 +21608,11 @@
       }
     ]
   ],
+  "33aadec695745716": [
+    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
+  ],
+  "9bc731a171a3bf95": "in progress",
+  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "74285ef9addd8e87": ["startar om om ", ["seconds"], " s"],
   "c277f3ed47d88909": "startar om",
   "5d4ce58a69bafd3b": "laddar ned",

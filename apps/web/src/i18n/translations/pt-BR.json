@@ -7976,8 +7976,10 @@
   ],
   "a23adc330fb9a3a3": "Mostrar menos",
   "1c8202dc72ed807c": "Fixadas",
+  "2c609465bc9ae89d": "Waiting for you",
   "3b9253caa570fffe": "Ativas",
   "abfca5724188e907": "Trabalhando",
+  "765404dfcfb6163b": "Paused",
   "738ac7479292dfc6": "Adiadas",
   "663f4b255cfd45d7": "Concluídas",
   "3fa8f2db539948b2": "Carregando",
@@ -10492,12 +10494,21 @@
     ["label"],
     " de novo para incluí-lo na mensagem."
   ],
+  "228ab6d5b04c50ab": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " subagent working"], "other": [["count"], " subagents working"] }
+    ]
+  ],
+  "2be7f9273c3c54d2": "Agent is working",
   "8a2d2c84b7651e57": "Chat paralelo aguardando",
   "cf1deab87ce46a07": "Subagente aguardando",
   "2a2fa55f8a6965af": "Objetivo",
   "80de5b45f1bfe113": "Falha ao retomar o objetivo.",
   "7fd704ecd22e0262": "Falha ao limpar o objetivo.",
   "ec4a8e73f4673cde": "Dispensar aviso de mudança de branch",
+  "0a6c5256990680df": "Work progress",
   "c186a804cc67f057": "Abrir aprovação",
   "f7a70ef48552c98f": "Abrir pergunta",
   "9ac6bebc42b426de": "Retomar",
@@ -19364,7 +19375,7 @@
   "cbf6a6bbc17e75e1": "Mostra um aviso quando outra thread termina, falha ou precisa de uma resposta ou aprovação enquanto o app está em foco.",
   "83ca942c7163904f": "Combina repositórios correspondentes entre ambientes.",
   "609da998ca13521e": "Ordem dos projetos no seletor da barra lateral e na paleta de comandos.",
-  "b4c541137a76b351": "Agrupa as threads em andamento e em monitoramento em uma seção Trabalhando. Elas voltam ao topo da caixa de entrada quando precisam de você. A barra lateral sem graça do Labs não tem seção Trabalhando.",
+  "4467ee2533adb194": "Sort threads by status: waiting for you at the top, then working, then paused. A thread's group shows as its icon. The boring sidebar in Labs has no such sections.",
   "e815f49e5abedcfd": "Pergunta antes de desafixar uma thread da seção de fixadas.",
   "41210f99adeeba78": "Exige um segundo clique para confirmar antes de arquivar uma thread.",
   "84f3d2cefc8d2a74": "Pergunta antes de excluir uma thread e o histórico dela.",
@@ -21734,6 +21745,11 @@
       }
     ]
   ],
+  "33aadec695745716": [
+    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
+  ],
+  "9bc731a171a3bf95": "in progress",
+  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "74285ef9addd8e87": ["reinicia em ", ["seconds"], " s"],
   "c277f3ed47d88909": "reiniciando",
   "5d4ce58a69bafd3b": "baixando",

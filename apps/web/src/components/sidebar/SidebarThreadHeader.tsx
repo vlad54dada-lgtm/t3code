@@ -1,5 +1,5 @@
 import { useGT } from "gt-react";
-import { SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { SearchIcon, PlusIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -121,9 +121,10 @@ export function SidebarThreadHeader({
             )
           }
           disabled={newThreadDisabled}
+          variant="filled"
           onClick={onNewThread}
         >
-          <SquarePenIcon />
+          <PlusIcon />
         </SidebarHeaderIconButton>
       </div>
     </div>

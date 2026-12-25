@@ -21,7 +21,7 @@ import {
 import { childThreadInputsTitle } from "@t3tools/client-runtime/state/threads";
 import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
 import * as DateTime from "effect/DateTime";
-import { mSource, msg, T, Var } from "gt-react";
+import { mSource, msg, part, plural, T, Var } from "gt-react";
 import {
   CircleDashedIcon,
   CircleStopIcon,
@@ -37,6 +37,7 @@ import type { MessageResolver } from "~/i18n/messages";
 import { tickLiveDuration } from "~/lib/tickTextContent";
 import { isMacPlatform } from "~/lib/utils";
 import { BackgroundWorkDetailsPanel, BackgroundWorkDetailsTrigger } from "./BackgroundWorkDetails";
+import { CandleIcon } from "../CandleIcon";
 import { UserExclamationIcon } from "../UserExclamationIcon";
 import { Button, InlineButton } from "../ui/button";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
@@ -53,6 +54,42 @@ export function extensionStatusBannerItem(
     variant: "default",
     icon: <span>▸</span>,
     title: <output>{`Pi · ${statuses.map((status) => status.text).join(" · ")}`}</output>,
+  };
+}
+
+/** What a working thread is busy with, on the composer, with the way into its Work progress tab. */
+export function workProgressBannerItem(input: {
+  readonly startedAt: string | null;
+  readonly runningSubagents: number;
+  readonly onOpen: () => void;
+  readonly resolve: MessageResolver;
+}): ComposerBannerStackItem {
+  const count = input.runningSubagents;
+  const startedAtMs = Date.parse(input.startedAt ?? "");
+  return {
+    id: "work-progress",
+    variant: "default",
+    icon: <CandleIcon className="size-4!" />,
+    title:
+      count > 0
+        ? input.resolve(
+            msg`${plural({ count }, { one: part`${{ count }} subagent working`, other: part`${{ count }} subagents working` })}`,
+          )
+        : input.resolve(msg("Agent is working")),
+    actions: (
+      <>
+        {/* Outside the title, which re-measures whenever its text changes. */}
+        {Number.isNaN(startedAtMs) ? null : (
+          <span
+            ref={tickLiveDuration(startedAtMs, input.resolve)}
+            className="text-muted-foreground tabular-nums"
+          />
+        )}
+        <Button size="xs" variant="ghost" onClick={input.onOpen}>
+          <T>Work progress</T>
+        </Button>
+      </>
+    ),
   };
 }
 

@@ -8752,8 +8752,10 @@
   ],
   "a23adc330fb9a3a3": "Pokaż mniej",
   "1c8202dc72ed807c": "Przypięte",
+  "2c609465bc9ae89d": "Waiting for you",
   "3b9253caa570fffe": "Aktywne",
   "abfca5724188e907": "Pracujące",
+  "765404dfcfb6163b": "Paused",
   "738ac7479292dfc6": "Uśpione",
   "663f4b255cfd45d7": "Dokończone",
   "3fa8f2db539948b2": "Wczytywanie",
@@ -11465,12 +11467,21 @@
     ["label"],
     " i dodaj ponownie, aby dołączyć go do wiadomości."
   ],
+  "228ab6d5b04c50ab": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " subagent working"], "other": [["count"], " subagents working"] }
+    ]
+  ],
+  "2be7f9273c3c54d2": "Agent is working",
   "8a2d2c84b7651e57": "Czat boczny czeka",
   "cf1deab87ce46a07": "Subagent czeka",
   "2a2fa55f8a6965af": "Cel",
   "80de5b45f1bfe113": "Nie udało się wznowić celu.",
   "7fd704ecd22e0262": "Nie udało się wyczyścić celu.",
   "ec4a8e73f4673cde": "Zamknij powiadomienie o zmianie gałęzi",
+  "0a6c5256990680df": "Work progress",
   "c186a804cc67f057": "Otwórz zatwierdzenie",
   "f7a70ef48552c98f": "Otwórz pytanie",
   "9ac6bebc42b426de": "Wznów",
@@ -20823,7 +20834,7 @@
   "cbf6a6bbc17e75e1": "Pokazuj powiadomienie, gdy inny wątek kończy się, kończy się niepowodzeniem lub wymaga danych wejściowych lub zatwierdzenia, gdy ta aplikacja ma fokus.",
   "83ca942c7163904f": "Łącz pasujące repozytoria między środowiskami.",
   "609da998ca13521e": "Kolejność projektów w selektorze projektów na pasku bocznym i palecie poleceń.",
-  "b4c541137a76b351": "Zwiń wątki robocze i monitorowane do sekcji roboczej. Wracają na górę skrzynki odbiorczej, gdy potrzebują Cię. Nudny pasek boczny w Laboratorium nie ma sekcji roboczej.",
+  "4467ee2533adb194": "Sort threads by status: waiting for you at the top, then working, then paused. A thread's group shows as its icon. The boring sidebar in Labs has no such sections.",
   "e815f49e5abedcfd": "Pytaj przed odpięciem wątku z sekcji przypiętych.",
   "41210f99adeeba78": "Wymagaj drugiego kliknięcia akcji archiwizacji w wierszu, zanim wątek zostanie zarchiwizowany.",
   "84f3d2cefc8d2a74": "Pytaj przed usunięciem wątku i jego historii czatu.",
@@ -23340,6 +23351,11 @@
       }
     ]
   ],
+  "33aadec695745716": [
+    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
+  ],
+  "9bc731a171a3bf95": "in progress",
+  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "74285ef9addd8e87": ["uruchamia się ponownie za ", ["seconds"], " s"],
   "c277f3ed47d88909": "ponowne uruchamianie",
   "5d4ce58a69bafd3b": "pobieranie",

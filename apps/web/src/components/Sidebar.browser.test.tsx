@@ -950,13 +950,13 @@ describe("sidebar thread card layout", () => {
   const RUNNING_TERMINALS = ["term-1"];
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
-    { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
+    { name: "default", layout: {}, heights: [58, 58, 58, 58, 58] },
     // Heights are measured back at the 16px default, so the card must scale with its contents.
     {
       name: "default, 20px interface font",
       layout: {},
       fontSize: 20,
-      heights: [82, 82, 82, 82, 82],
+      heights: [58, 58, 58, 58, 58],
     },
     {
       name: "everything on one line",
@@ -1005,7 +1005,7 @@ describe("sidebar thread card layout", () => {
     {
       name: "fixed height with only the title",
       layout: {
-        top: [],
+        top: ["time"],
         middle: ["title"],
         bottom: [],
         hidden: [
@@ -1047,14 +1047,18 @@ describe("sidebar thread card layout", () => {
     {
       // Under Fit, only the long title takes a second line; the hint stays at one line.
       name: "title wrapping onto two lines",
-      layout: { middle: ["title:wrap"] },
+      layout: { top: ["projectIcon", "projectName", "time"], middle: ["title:wrap"] },
       heights: [82, 102, 82, 82, 82],
       reserved: [82, 82, 82, 82, 82],
     },
     {
       // Same height reserves the second line on every card.
       name: "title wrapping, same height",
-      layout: { middle: ["title:wrap"], keep: ["middle", "bottom"] },
+      layout: {
+        top: ["projectIcon", "projectName", "time"],
+        middle: ["title:wrap"],
+        keep: ["middle", "bottom"],
+      },
       heights: [102, 102, 102, 102, 102],
     },
     {
@@ -1301,29 +1305,30 @@ describe("sidebar thread card layout", () => {
         }
       }
       if ("top" in layout && layout.top.at(-1) === "time") {
-        const inlineTime = card.querySelector(":scope > div:first-child > .tabular-nums");
+        const inlineTime = card.querySelector(
+          ":scope > div:last-child > div:first-child > .tabular-nums",
+        );
         expect(inlineTime, `${state}: time outside the status slot`).toBeNull();
       }
+      const resolved = resolveSidebarRowLayout(layout);
       if (state === "working") {
         // The status takes the time's place: on its line, or the top line when the time is hidden.
         const timeLine =
-          (["middle", "bottom"] as const).find(
-            (line) =>
-              line in layout && (layout as Record<string, string[]>)[line]!.includes("time"),
+          (["middle", "bottom"] as const).find((line) =>
+            resolved[line].some((token) => token.id === "time"),
           ) ?? "top";
         const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
         let working: Node | null = null;
         while (working === null && walker.nextNode()) {
           if (walker.currentNode.textContent === "Working") working = walker.currentNode;
         }
-        const lines = [...card.children];
+        const lines = [...card.lastElementChild!.children];
         const statusLine = lines.findIndex((line) => line.contains(working));
         expect(statusLine, "working: line holding the status").toBe(
           timeLine === "top" ? 0 : timeLine === "bottom" ? lines.length - 1 : 1,
         );
       }
       // The environment shows wherever the layout places it, as on main, even with one machine.
-      const resolved = resolveSidebarRowLayout(layout);
       const placesEnvironment = (["top", "middle", "bottom"] as const).some((line) =>
         resolved[line].some((token) => token.id === "environment"),
       );
@@ -1455,6 +1460,10 @@ describe("sidebar thread group collapse", () => {
     }
     window.localStorage.removeItem("t3code:sidebar:collapsed-groups");
     window.localStorage.setItem("t3code:sidebar:snoozed-expanded", "true");
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    // Sorted by status, the list has no group headings.
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarWorkingShelfEnabled: false });
 
     const proj = project("t3code");
     const group = { id: "shared-group", name: "Shared Group" };
@@ -1513,16 +1522,11 @@ describe("sidebar thread group collapse", () => {
 });
 
 describe("sidebar thread hover card", () => {
-  it("lays a right-to-left machine name out right to left", async () => {
-    using stack = new DisposableStack();
-    const activeProject = project("active");
-    const machineName = "حاسوب المكتب الرئيسي في الطابق الثاني";
+  it("lays a right-to-left project name out right to left", async () => {
+    const projectName = "حاسوب المكتب الرئيسي في الطابق الثاني";
+    const activeProject = { ...project("active"), title: projectName };
     vi.mocked(useProjects).mockReturnValue([activeProject]);
     vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(activeProject.id, 0)]);
-    vi.mocked(useEnvironmentIdentities).mockReturnValue([
-      { environmentId: activeProject.environmentId, label: machineName },
-    ]);
-    stack.defer(() => vi.mocked(useEnvironmentIdentities).mockRestore());
     await using screen = await render(
       <SharedTooltipProvider>
         <SidebarProvider>
@@ -1535,7 +1539,7 @@ describe("sidebar thread hover card", () => {
 
     const cardLine = () =>
       Array.from(document.querySelectorAll('[data-slot="tooltip-popup"] .truncate')).find(
-        (element) => element.textContent === machineName,
+        (element) => element.textContent === projectName,
       );
     await expect.poll(() => cardLine()?.getAttribute("dir")).toBe("rtl");
   });

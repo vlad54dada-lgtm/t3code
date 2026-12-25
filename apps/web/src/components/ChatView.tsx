@@ -472,7 +472,11 @@ import { ChatRightPanel } from "./chat/ChatRightPanel";
 import type { RightPanelTabsHandle } from "./RightPanelTabs";
 import { pastedSecretReferenceFiles } from "@t3tools/client-runtime/secret-request";
 import { useDraftEnvironmentRouting } from "./chat/useDraftEnvironmentRouting";
-import { branchMismatchBannerItem, extensionStatusBannerItem } from "./chat/ThreadActivityBanners";
+import {
+  branchMismatchBannerItem,
+  extensionStatusBannerItem,
+  workProgressBannerItem,
+} from "./chat/ThreadActivityBanners";
 import { ThreadNow, ThreadSyncStatus } from "./chat/ThreadNow";
 import { threadRuntimeIsActive, type ThreadStructure } from "@t3tools/client-runtime/state/shell";
 import { resolveUnstartedThreadModelSelection } from "@t3tools/client-runtime/state/unstarted-thread-model";
@@ -3245,6 +3249,22 @@ export default function ChatView(props: ChatViewProps) {
           ),
         ]
       : [];
+    // A question or approval already fills the composer, and side chats have no Work progress tab.
+    const workProgressItems =
+      isWorking &&
+      isServerThread &&
+      !embedded &&
+      activePendingApproval === null &&
+      pendingUserInputs.length === 0
+        ? [
+            workProgressBannerItem({
+              startedAt: activeWorkStartedAt,
+              runningSubagents: activeThreadShell?.runningSubagentCount ?? 0,
+              onOpen: addSubagentsSurfaceStable,
+              resolve: messages,
+            }),
+          ]
+        : [];
     if (!localCheckoutBranchMismatch || !showBranchMismatchBanner || !activeBranchMismatchKey) {
       return [
         ...feedbackBannerItems,
@@ -3257,6 +3277,7 @@ export default function ChatView(props: ChatViewProps) {
         ...heldSendItems,
         ...systemComposerBannerItems,
         ...handoffItems,
+        ...workProgressItems,
       ];
     }
     return [
@@ -3284,6 +3305,7 @@ export default function ChatView(props: ChatViewProps) {
         },
         messages,
       ),
+      ...workProgressItems,
     ];
   })() as ComposerBannerStackItem[];
 

@@ -37,7 +37,6 @@ import {
   PinIcon,
   PinOffIcon,
   PlusIcon,
-  SquarePenIcon,
   Undo2Icon,
   UngroupIcon,
 } from "lucide-react";
@@ -524,7 +523,7 @@ export function SidebarThreadGroup(props: {
           {destinations.length > 1 ? (
             <MenuSub>
               <MenuSubTrigger>
-                <SquarePenIcon />
+                <PlusIcon />
                 <T>New thread in group</T>
               </MenuSubTrigger>
               <MenuSubPopup>
@@ -547,7 +546,7 @@ export function SidebarThreadGroup(props: {
                 if (destination) props.onNewThread(destination.projectRef);
               }}
             >
-              <SquarePenIcon />
+              <PlusIcon />
               <T>New thread in group</T>
             </MenuItem>
           )}

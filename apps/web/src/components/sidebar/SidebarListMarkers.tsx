@@ -78,17 +78,28 @@ export function SidebarSectionPlaceholder(props: {
 export function SidebarDragBoundary(props: {
   marker: "pinned-header" | "pinned-divider";
   label: string;
+  /** Set on a section's lasting heading, which shows between drags too. */
+  count?: number | undefined;
   visible: boolean;
   isDropTarget: boolean;
 }) {
+  const heading = props.count !== undefined;
   return (
     <SortableSidebarMarker
       marker={props.marker}
       data-testid={`sidebar-${props.marker}`}
-      className={cn("pointer-events-none relative mx-0.5 -mb-px", props.visible ? "h-6" : "h-0")}
+      className={cn(
+        "pointer-events-none relative mx-0.5 -mb-px",
+        heading ? "h-8" : props.visible ? "h-6" : "h-0",
+      )}
     >
-      {props.visible ? (
-        <div className="sidebar-drag-boundary-label absolute inset-x-2 top-1 flex h-4 items-center gap-2">
+      {props.visible || heading ? (
+        <div
+          className={cn(
+            "sidebar-drag-boundary-label absolute inset-x-2 flex h-4 items-center gap-2",
+            heading ? "top-2 animate-none" : "top-1",
+          )}
+        >
           <span
             className={cn(
               "shrink-0 text-xs font-medium",
@@ -102,8 +113,14 @@ export function SidebarDragBoundary(props: {
             className={cn(
               "h-px flex-1",
               props.isDropTarget ? "bg-primary/50" : "bg-sidebar-foreground/25",
+              heading && !props.visible && "invisible",
             )}
           />
+          {heading ? (
+            <span className="shrink-0 text-xs text-sidebar-muted-foreground tabular-nums">
+              {props.count}
+            </span>
+          ) : null}
         </div>
       ) : null}
     </SortableSidebarMarker>

@@ -7837,8 +7837,10 @@
   ],
   "a23adc330fb9a3a3": "Show less",
   "1c8202dc72ed807c": "Pinned",
+  "2c609465bc9ae89d": "Waiting for you",
   "3b9253caa570fffe": "Active",
   "abfca5724188e907": "Working",
+  "765404dfcfb6163b": "Paused",
   "738ac7479292dfc6": "Snoozed",
   "663f4b255cfd45d7": "Settled",
   "3fa8f2db539948b2": "Loading",
@@ -10294,12 +10296,21 @@
     ["label"],
     " to include it in your message."
   ],
+  "228ab6d5b04c50ab": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " subagent working"], "other": [["count"], " subagents working"] }
+    ]
+  ],
+  "2be7f9273c3c54d2": "Agent is working",
   "8a2d2c84b7651e57": "Side chat waiting",
   "cf1deab87ce46a07": "Subagent waiting",
   "2a2fa55f8a6965af": "Goal objective",
   "80de5b45f1bfe113": "Failed to resume goal.",
   "7fd704ecd22e0262": "Failed to clear goal.",
   "ec4a8e73f4673cde": "Dismiss branch change notice",
+  "0a6c5256990680df": "Work progress",
   "c186a804cc67f057": "Open approval",
   "f7a70ef48552c98f": "Open question",
   "9ac6bebc42b426de": "Resume",
@@ -19110,7 +19121,7 @@
   "cbf6a6bbc17e75e1": "Show a toast when another thread finishes, fails, or needs input or approval while this app has focus.",
   "83ca942c7163904f": "Combine matching repositories across environments.",
   "609da998ca13521e": "Order of projects in the sidebar project picker and command palette.",
-  "b4c541137a76b351": "Fold working and monitoring threads into a Working section. They return to the top of the inbox when they need you. The boring sidebar in Labs has no Working section.",
+  "4467ee2533adb194": "Sort threads by status: waiting for you at the top, then working, then paused. A thread's group shows as its icon. The boring sidebar in Labs has no such sections.",
   "e815f49e5abedcfd": "Ask before unpinning a thread from the pinned section.",
   "41210f99adeeba78": "Require a second click on the inline archive action before a thread is archived.",
   "84f3d2cefc8d2a74": "Ask before deleting a thread and its chat history.",
@@ -21441,6 +21452,11 @@
       }
     ]
   ],
+  "33aadec695745716": [
+    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
+  ],
+  "9bc731a171a3bf95": "in progress",
+  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "74285ef9addd8e87": ["restarts in ", ["seconds"], "s"],
   "c277f3ed47d88909": "restarting",
   "5d4ce58a69bafd3b": "downloading",

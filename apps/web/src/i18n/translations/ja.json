@@ -7594,8 +7594,10 @@
   ],
   "a23adc330fb9a3a3": "表示を減らす",
   "1c8202dc72ed807c": "ピン留め済み",
+  "2c609465bc9ae89d": "Waiting for you",
   "3b9253caa570fffe": "アクティブ",
   "abfca5724188e907": "作業中",
+  "765404dfcfb6163b": "Paused",
   "738ac7479292dfc6": "スヌーズ中",
   "663f4b255cfd45d7": "対応済み",
   "3fa8f2db539948b2": "読み込み中",
@@ -9943,12 +9945,21 @@
     ["label"],
     " を削除して追加し直してください。"
   ],
+  "228ab6d5b04c50ab": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " subagent working"], "other": [["count"], " subagents working"] }
+    ]
+  ],
+  "2be7f9273c3c54d2": "Agent is working",
   "8a2d2c84b7651e57": "サイドチャットが待機中",
   "cf1deab87ce46a07": "サブエージェントが待機中",
   "2a2fa55f8a6965af": "ゴールの目的",
   "80de5b45f1bfe113": "ゴールを再開できませんでした。",
   "7fd704ecd22e0262": "ゴールをクリアできませんでした。",
   "ec4a8e73f4673cde": "ブランチ変更の通知を閉じる",
+  "0a6c5256990680df": "Work progress",
   "c186a804cc67f057": "承認を開く",
   "f7a70ef48552c98f": "質問を開く",
   "9ac6bebc42b426de": "再開",
@@ -18450,7 +18461,7 @@
   "cbf6a6bbc17e75e1": "アプリがフォーカスされているときに、別のスレッドの完了・失敗や、入力・承認の要求をトースト通知で表示します。",
   "83ca942c7163904f": "環境をまたいで同じリポジトリをまとめて表示します。",
   "609da998ca13521e": "サイドバーのプロジェクト選択メニューとコマンドパレットでの表示順です。",
-  "b4c541137a76b351": "作業中と監視中のスレッドを「作業中」セクションにまとめます。対応が必要になると受信トレイの先頭に戻ります。「試験的機能」のシンプルなサイドバーには「作業中」セクションはありません。",
+  "4467ee2533adb194": "Sort threads by status: waiting for you at the top, then working, then paused. A thread's group shows as its icon. The boring sidebar in Labs has no such sections.",
   "e815f49e5abedcfd": "スレッドのピン留めを解除する前に確認します。",
   "41210f99adeeba78": "インラインのアーカイブボタンは、もう一度クリックするまでスレッドをアーカイブしません。",
   "84f3d2cefc8d2a74": "スレッドとそのチャット履歴を削除する前に確認します。",
@@ -20798,6 +20809,11 @@
       }
     ]
   ],
+  "33aadec695745716": [
+    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
+  ],
+  "9bc731a171a3bf95": "in progress",
+  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "74285ef9addd8e87": [["seconds"], " 秒後に再起動"],
   "c277f3ed47d88909": "再起動中",
   "5d4ce58a69bafd3b": "ダウンロード中",

@@ -84,7 +84,7 @@ import {
   PinIcon,
   PinOffIcon,
   PlugIcon,
-  SquarePenIcon,
+  PlusIcon,
   TextSearchIcon,
   UserPlusIcon,
   WorkflowIcon,
@@ -329,7 +329,7 @@ function openIntentView(
       };
     case "new-thread-in":
       return {
-        addonIcon: <SquarePenIcon className={ADDON_ICON_CLASS} />,
+        addonIcon: <PlusIcon className={ADDON_ICON_CLASS} />,
         groups: [{ value: NEW_THREAD_IN_GROUP, label: resolve(msg("Projects")), items: [] }],
       };
     case "change-theme":
@@ -1615,7 +1615,7 @@ function OpenCommandPaletteDialog(props: {
           </T>
         ),
         searchTitle: gt`New thread in ${{ project: activeProjectTitle }}`,
-        icon: <SquarePenIcon className={ITEM_ICON_CLASS} />,
+        icon: <PlusIcon className={ITEM_ICON_CLASS} />,
         shortcutCommand: "chat.newLocal",
         run: async () => {
           await startNewThreadFromContext({
@@ -1633,8 +1633,8 @@ function OpenCommandPaletteDialog(props: {
       value: "action:new-thread-in",
       searchTerms: ["new thread", "project", "pick", "choose", "select"],
       title: gt`New thread in...`,
-      icon: <SquarePenIcon className={ITEM_ICON_CLASS} />,
-      addonIcon: <SquarePenIcon className={ADDON_ICON_CLASS} />,
+      icon: <PlusIcon className={ITEM_ICON_CLASS} />,
+      addonIcon: <PlusIcon className={ADDON_ICON_CLASS} />,
       groups: [{ value: NEW_THREAD_IN_GROUP, label: gt`Projects`, items: projectThreadItems }],
     });
   }

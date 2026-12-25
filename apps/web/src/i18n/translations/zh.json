@@ -7314,8 +7314,10 @@
   ],
   "a23adc330fb9a3a3": "收起",
   "1c8202dc72ed807c": "已置顶",
+  "2c609465bc9ae89d": "Waiting for you",
   "3b9253caa570fffe": "活跃",
   "abfca5724188e907": "工作中",
+  "765404dfcfb6163b": "Paused",
   "738ac7479292dfc6": "稍后处理",
   "663f4b255cfd45d7": "已搞定",
   "3fa8f2db539948b2": "加载中",
@@ -9610,12 +9612,21 @@
   "5ab46cb99970414f": "截取的终端输出",
   "557a3ede45db441c": ["终端片段，", ["label"], "，已过期"],
   "ebd68575d384a0ee": ["终端上下文已过期。请移除并重新添加 ", ["label"], "，才能把它放进消息。"],
+  "228ab6d5b04c50ab": [
+    [
+      "count",
+      "plural",
+      { "one": [["count"], " subagent working"], "other": [["count"], " subagents working"] }
+    ]
+  ],
+  "2be7f9273c3c54d2": "Agent is working",
   "8a2d2c84b7651e57": "侧聊等待中",
   "cf1deab87ce46a07": "子智能体等待中",
   "2a2fa55f8a6965af": "目标内容",
   "80de5b45f1bfe113": "无法恢复目标。",
   "7fd704ecd22e0262": "无法清除目标。",
   "ec4a8e73f4673cde": "关闭分支变更提示",
+  "0a6c5256990680df": "Work progress",
   "c186a804cc67f057": "打开审批",
   "f7a70ef48552c98f": "打开问题",
   "9ac6bebc42b426de": "继续",
@@ -18012,7 +18023,7 @@
   "cbf6a6bbc17e75e1": "当应用处于前台，其他会话完成、失败或需要输入或批准时显示提示。",
   "83ca942c7163904f": "将不同环境中的相同仓库合并显示。",
   "609da998ca13521e": "侧边栏项目选择器和命令面板中的项目排序。",
-  "b4c541137a76b351": "将正在执行和监控的会话折叠到“工作中”分组。需要你处理时，它们会回到收件箱顶部。实验功能中的简洁侧边栏不显示此分组。",
+  "4467ee2533adb194": "Sort threads by status: waiting for you at the top, then working, then paused. A thread's group shows as its icon. The boring sidebar in Labs has no such sections.",
   "e815f49e5abedcfd": "取消置顶会话前询问。",
   "41210f99adeeba78": "点击会话行内的归档按钮后，需再次点击才会归档。",
   "84f3d2cefc8d2a74": "删除会话及其聊天记录前询问。",
@@ -20279,6 +20290,11 @@
       }
     ]
   ],
+  "33aadec695745716": [
+    ["count", "plural", { "one": "subagent working", "other": "subagents working" }]
+  ],
+  "9bc731a171a3bf95": "in progress",
+  "f674228bf2a4ae95": ["and ", { "i": 1, "v": "v" }, " more"],
   "74285ef9addd8e87": [["seconds"], " 秒后重启"],
   "c277f3ed47d88909": "正在重启",
   "5d4ce58a69bafd3b": "正在下载",
