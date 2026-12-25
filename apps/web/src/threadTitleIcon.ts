@@ -100,3 +100,13 @@ export function threadTitleIcon(title: string): { icon: ProjectIconOverride; tit
     title,
   };
 }
+
+/** The chat that hands out a project's work: its title has a star or a crown, or is just "General". */
+export function isLeadThreadTitle(title: string): boolean {
+  const { icon, title: name } = threadTitleIcon(title);
+  return (
+    icon.kind === "lucide" &&
+    icon.name === "star" &&
+    (name !== title || /^\s*(?:general|main|главный|главная|общее|общий)\s*$/iu.test(title))
+  );
+}

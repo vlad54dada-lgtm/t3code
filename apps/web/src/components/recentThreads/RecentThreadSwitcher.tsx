@@ -40,7 +40,7 @@ import { resolveThreadLastVisitedAt, threadShortcutContext } from "../Sidebar.lo
 import {
   RelativeTimeLabel,
   resolveSidebarThreadStatus,
-  SidebarProviderStack,
+  SidebarProviderIcon,
   ThreadTopStatusLabel,
   type SidebarProviderEntry,
 } from "../sidebar/SidebarThreadRow";
@@ -430,7 +430,7 @@ function RecentThreadRow(props: {
             <span className="flex-1" />
           )}
           <span className="inline-flex shrink-0 items-center gap-1">
-            <SidebarProviderStack
+            <SidebarProviderIcon
               thread={thread}
               providerEntryByInstanceId={
                 props.providerEntriesByEnvironment.get(thread.environmentId) ??

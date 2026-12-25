@@ -55,7 +55,7 @@ On web and desktop, the list sorts threads by status (**Settings → General →
 
 Each card has an icon read from the thread's title: start a title with an emoji to choose it, or T3 Code picks one from the words, such as a palette for **Art**. A thread in a group shows the group's icon instead, and the groups have no headings of their own. Turn the setting off to list threads under their groups instead.
 
-Hover a thread to see how many subagents work in it, how long it has been working, its model, the other models that worked in it as subagents, and the agent's last message. While a thread works, a strip above the composer shows the same time and opens **Work progress**.
+Hover a thread to see how many subagents work in it, how long it has been working, who works in it and at what effort, and the agent's last message. The project's lead is the thread named **General** or marked ⭐, the maker is the thread's own model, and subagents get their role from the start of their title: **Check** or **Review** makes a reviewer. While a thread works, a strip above the composer shows the same time and opens **Work progress**.
 
 On mobile, the setting folds working threads into a **Working** section, and threads in a group stay with their group.
 
