@@ -49,8 +49,8 @@ If a turn fails because its workspace folder is missing, T3 pauses sending and s
 
 On web and desktop, the list sorts threads by status (**Settings → General → Working section**, per device, on by default):
 
-- **Waiting for you**: Threads that finished or ask you something. A thread returns to the top of this section when it finishes, fails, or needs input. Drag threads to change their order.
 - **Working**: Threads that are running, or wait on subagents, watched PRs, or monitors.
+- **Waiting for you**: Threads that finished or ask you something. A thread returns to the top of this section when it finishes, fails, or needs input. Drag threads to change their order.
 - **Paused**: Snoozed threads.
 
 Each card has an icon read from the thread's title: start a title with an emoji to choose it, or T3 Code picks one from the words, such as a palette for **Art**. A thread in a group shows the group's icon instead, and the groups have no headings of their own. Turn the setting off to list threads under their groups instead.

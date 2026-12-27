@@ -583,11 +583,11 @@ describe("Working shelf (beta)", () => {
     const items: readonly SidebarListItem[] = [
       marker("pinned-header"),
       row("p1", "pinned"),
+      marker("working-header"),
+      row("w1", "working"),
       marker("pinned-divider"),
       row("a1", "active"),
       row("a2", "active"),
-      marker("working-header"),
-      row("w1", "working"),
       marker("settled-header"),
       row("s1", "settled"),
     ];
@@ -599,6 +599,9 @@ describe("Working shelf (beta)", () => {
         pinnedOrder: [],
         activeOrder: ["a1", "a2", "p1"],
       });
+      expect(
+        resolveSidebarDropTarget(items, "a2", sidebarMarkerId("working-header")),
+      ).toMatchObject({ section: "pinned", pinnedOrder: ["p1", "a2"], activeOrder: ["a1"] });
       expect(resolveSidebarDropVerb("active", "working")).toBeNull();
     });
 

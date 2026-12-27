@@ -90,14 +90,14 @@ export function SidebarDragBoundary(props: {
       data-testid={`sidebar-${props.marker}`}
       className={cn(
         "pointer-events-none relative mx-0.5 -mb-px",
-        heading ? "h-8" : props.visible ? "h-6" : "h-0",
+        heading ? "h-10" : props.visible ? "h-6" : "h-0",
       )}
     >
       {props.visible || heading ? (
         <div
           className={cn(
             "sidebar-drag-boundary-label absolute inset-x-2 flex h-4 items-center gap-2",
-            heading ? "top-2 animate-none" : "top-1",
+            heading ? "top-4 animate-none" : "top-1",
           )}
         >
           <span

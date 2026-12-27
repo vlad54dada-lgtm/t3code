@@ -254,6 +254,69 @@ describe("sidebar collision detection", () => {
   );
 });
 
+it.each([
+  { source: "active", slots: ["pinned", "active", "active"] },
+  { source: "settled", slots: ["pinned", "active", "active"] },
+  { source: "pinned", slots: ["pinned", "pinned", "active"] },
+] as const)("a row dragged from $source over Working lands beside it", ({ source, slots }) => {
+  const row = (section: SidebarSection) => (source === section ? [thread("source", section)] : []);
+  const items = [
+    pinnedHeader,
+    thread("p", "pinned"),
+    ...row("pinned"),
+    marker("working-header"),
+    thread("w1", "working"),
+    thread("w2", "working"),
+    divider,
+    marker("active-placeholder"),
+    thread("a", "active"),
+    ...row("active"),
+    settledHeader,
+    marker("settled-placeholder"),
+    ...row("settled"),
+  ];
+  const { rects, activeIndex } = layout(items, "source", "a");
+  const rectOf = (id: string) => rects[items.findIndex((item) => sidebarListItemId(item) === id)]!;
+  const node = (rect: (typeof rects)[number]) =>
+    ({
+      getBoundingClientRect: () => rect,
+      querySelector: () => ({ getBoundingClientRect: () => rect }),
+    }) as unknown as HTMLElement;
+  const home = rects[activeIndex]!;
+  const at = (y: number) => {
+    const collisionRect = { ...home, top: y - home.height / 2, bottom: y + home.height / 2 };
+    const over = createSidebarCollisionDetection(
+      (id) => resolveSidebarDropTarget(items, "source", id) !== null,
+      { items, activationY: home.top + home.height / 2 },
+    )({
+      active: {
+        id: "source",
+        data: { current: {} },
+        rect: { current: { initial: home, translated: collisionRect } },
+      },
+      collisionRect,
+      pointerCoordinates: { x: 130, y },
+      droppableRects: new Map(items.map((item, index) => [sidebarListItemId(item), rects[index]!])),
+      droppableContainers: items.map((item, index) => ({
+        id: sidebarListItemId(item),
+        key: sidebarListItemId(item),
+        disabled: false,
+        data: { current: {} },
+        node: { current: node(rects[index]!) },
+        rect: { current: rects[index]! },
+      })),
+    })[0];
+    return resolveSidebarDropTarget(items, "source", String(over?.id))?.section;
+  };
+  expect([at(rectOf("p").top + 20), at(rectOf("w1").top + 18), at(rectOf("a").top + 41)]).toEqual(
+    slots,
+  );
+  // No drop leaves the Working rows out of place: they only follow the size of Pinned above them.
+  const moved = preview({ items, settledOrder: [], settledExpanded: true }, "source", "a");
+  expect(moved.get("w1")).toEqual(moved.get("w2"));
+  expect(moved.get("w1")).toEqual(moved.get(sidebarMarkerId("working-header")));
+});
+
 describe("sidebar drag projection", () => {
   it.each([["a2", "a1"]])(
     "restores every row and marker when dragging %s out after hovering %s",

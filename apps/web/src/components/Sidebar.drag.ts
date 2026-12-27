@@ -113,7 +113,11 @@ export function createSidebarCollisionDetection(
   const { items, activationY } = options;
   const dividerId = sidebarMarkerId("pinned-divider");
   const divider = items?.findIndex((item) => sidebarListItemId(item) === dividerId) ?? -1;
-  const shelf = items?.findIndex(isShelfHeader) ?? -1;
+  const shelf = items?.findIndex((item, index) => index > divider && isShelfHeader(item)) ?? -1;
+  // Working sits between Pinned and the divider and takes no drops, so Pinned ends at its header.
+  const workingId = sidebarMarkerId("working-header");
+  const working = items?.findIndex((item) => sidebarListItemId(item) === workingId) ?? -1;
+  const pinnedEnd = working >= 0 && working < divider ? working : divider;
   const shelfId = items && shelf >= 0 ? sidebarListItemId(items[shelf]!) : null;
   let previousY = activationY;
   let previousTop: number | undefined;
@@ -145,18 +149,22 @@ export function createSidebarCollisionDetection(
       if (delta < 0 && pointer.y <= boundary.bottom) section = "pinned";
       else if (delta > 0 && pointer.y >= boundary.top) section = "active";
 
-      const shelfTop =
-        shelfId === null
-          ? undefined
-          : args.droppableContainers
-              .find((container) => container.id === shelfId)
-              ?.node.current?.getBoundingClientRect().top;
-      // The divider itself is a slot on the far side of the source.
-      const firstActive = divider + (source.section === "pinned" ? 0 : 1);
-      const from = section === "pinned" ? 0 : firstActive;
+      const headerRect = (id: string) =>
+        args.droppableContainers
+          .find((container) => container.id === id)
+          ?.node.current?.getBoundingClientRect();
+      const header = pinnedEnd === divider ? undefined : headerRect(workingId);
+      // Over Working, a pin keeps to Pinned and any other row to the top of the section below.
+      const overPinned =
+        section === "pinned" &&
+        (source.section === "pinned" || header === undefined || pointer.y <= header.bottom);
+      const shelfTop = shelfId === null ? undefined : headerRect(shelfId)?.top;
+      // The marker that ends Pinned, and the divider, are slots on the far side of the source.
+      const farSide = source.section === "pinned" ? 0 : 1;
+      const from = overPinned ? 0 : divider + farSide;
       const fromShelf = source.section === "settled" || source.section === "snoozed";
-      const to = section === "pinned" ? firstActive : shelf + (fromShelf ? 1 : 0);
-      if (section === "pinned" || (shelfTop !== undefined && pointer.y < shelfTop)) {
+      const to = overPinned ? pinnedEnd + farSide : shelf + (fromShelf ? 1 : 0);
+      if (overPinned || (shelfTop !== undefined && pointer.y < shelfTop)) {
         const y = collisionRect.top + collisionRect.height / 2;
         let distance = Infinity;
         for (let i = from; i < to; i++) {
@@ -294,12 +302,12 @@ export function createSidebarSortingStrategy(input: {
     };
     marker("pinned-header");
     projected.push(...groups.pinned);
-    marker("pinned-divider");
-    section("active");
     if (items.some((item) => item.kind === "marker" && item.marker === "working-header")) {
       marker("working-header");
       projected.push(...groups.working);
     }
+    marker("pinned-divider");
+    section("active");
     if (
       groups.snoozed.length > 0 ||
       ((active.section !== "snoozed" || (input.snoozedThreadCount ?? 0) > 1) &&
