@@ -1,4 +1,5 @@
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+import type { ScopedProjectRef } from "@t3tools/contracts";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -36,6 +37,7 @@ import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { IssueGlyph } from "../issue/issuePresentation";
 import { isSidebarUtilityPage, useNavigateToMainApp } from "./mainAppLocation";
 import { GothicWordmark, SidebarGraveyard } from "./SidebarGraveyard";
+import { SidebarBudget } from "./SidebarBudget";
 import { SidebarLimits } from "./SidebarLimits";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
@@ -304,8 +306,11 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron,
+  projectRef,
 }: {
   isElectron: boolean;
+  /** The project the sidebar is about right now. */
+  projectRef: ScopedProjectRef | null;
 }) {
   return (
     <SidebarFooter className="@container">
@@ -314,6 +319,8 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
+      {/* Above the limits, so they stay put when a project has no spending to show. */}
+      <SidebarBudget projectRef={projectRef} />
       <SidebarLimits />
       <div className={cn(isElectron && "drag-region")}>
         <SidebarUtilityMenu />

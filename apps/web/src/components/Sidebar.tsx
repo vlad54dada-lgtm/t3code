@@ -162,6 +162,7 @@ import {
   useProjects,
   useServerConfigs,
   useQuietThreadShells,
+  useQuietThreadShellSelector,
   readEnvironmentThreadGroupsEnabled,
 } from "../state/entities";
 import { environmentPresentations } from "../state/presentation";
@@ -1367,6 +1368,27 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const scopedProjectGroups = revealWidensScope ? [] : chosenProjectGroups;
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
   const scopedProjectKeys = revealWidensScope ? null : chosenScopeProjectKeys;
+  const routeThreadProjectId = useQuietThreadShellSelector(
+    routeThreadRef,
+    (shell) => shell?.projectId ?? null,
+  );
+  const routeProjectRef =
+    routeThreadRef !== null && routeThreadProjectId !== null
+      ? scopeProjectRef(routeThreadRef.environmentId, routeThreadProjectId)
+      : routeDraftThread
+        ? scopeProjectRef(routeDraftThread.environmentId, routeDraftThread.projectId)
+        : null;
+  // One chosen project is what the sidebar is about; otherwise the open thread's project is.
+  const footerProjectRef =
+    scopedProjectGroups.length !== 1
+      ? routeProjectRef
+      : (scopedProjectRefs.find(
+          (ref) =>
+            ref.environmentId === routeProjectRef?.environmentId &&
+            ref.projectId === routeProjectRef.projectId,
+        ) ??
+        scopedProjectRefs[0] ??
+        null);
   const searchEnvironmentLabels =
     environmentLabelById.size > 1
       ? Object.fromEntries(
@@ -4594,7 +4616,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
-      <SidebarChromeFooter isElectron={isElectron} />
+      <SidebarChromeFooter isElectron={isElectron} projectRef={footerProjectRef} />
     </SidebarFolderDrop>
   );
 }

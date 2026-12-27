@@ -204,16 +204,16 @@ export function SidebarLimits() {
             <span className="min-w-0 flex-1 truncate font-medium text-sidebar-foreground">
               <T context="button that lists the usage limits of the subscriptions">Limits</T>
             </span>
-            <span className="flex shrink-0 items-center gap-2.5 text-xs font-medium tabular-nums">
+            <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums">
               {providers.map(({ driver, name, Icon, fullest }) => (
                 <span
                   key={driver}
                   className={cn(
-                    "flex items-center gap-1",
+                    "flex items-center gap-0.5",
                     levelClassName(fullest ?? 0, "text-sidebar-muted-foreground"),
                   )}
                 >
-                  <Icon role="img" aria-label={name} className="size-3.5" />
+                  <Icon role="img" aria-label={name} className="size-3" />
                   {fullest === null ? "–" : `${fullest}%`}
                 </span>
               ))}

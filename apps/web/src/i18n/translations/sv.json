@@ -20969,6 +20969,18 @@
   "cddc988a3dec56bf": "Använder den senaste commiten i basgrenens spårade fjärrgren, även om namnet skiljer sig. Annars används grenen med samma namn på origin. Använder din lokala gren om fjärrgrenen saknas.",
   "16c4d5f3c37666d0": "Återställ nya worktrees startar från fjärr till standard",
   "d013fecdabd3c75f": "Starta nya worktrees från fjärrgrenen som standard",
+  "f26f1ac67368f000": ["Earlier: ", ["what"]],
+  "d4c9f6a459c7d454": ["Could not read the amounts in ", ["file"], "."],
+  "b5f4f01c8f0cc33b": [
+    { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } },
+    " ",
+    "of ",
+    { "i": 3, "v": "v" }
+  ],
+  "5885b1e7b1fba10e": "Spending",
+  "364aaf6f8b95f024": [{ "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, " ", "a month"],
+  "ba6b901718850189": "Graphics card",
+  "8f2f50bc0915fa75": "Reserve",
   "f679a90b37c71003": "Skapande",
   "c7dc5fc7033b8b8f": "Grenar",
   "91cc78b8513ee55c": [["domains"], " och ", ["last"]],
