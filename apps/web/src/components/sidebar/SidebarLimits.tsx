@@ -10,7 +10,7 @@ import { formatResetsIn, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { GaugeIcon } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
@@ -33,6 +33,10 @@ const WINDOW_ORDER = { session: 0, weekly: 1, monthly: 2, other: 3 } as const;
 const SESSION_MINUTES = 300;
 
 const usedPercentOf = (window: ServerProviderUsageWindow) => 100 - remainingPercent(window);
+
+function fullestPercentOf({ limits }: LimitAccount) {
+  return limits.windows.length > 0 ? Math.max(...limits.windows.map(usedPercentOf)) : null;
+}
 
 function levelClassName(used: number, calm: string) {
   return used >= 90 ? "text-error-foreground" : used >= 70 ? "text-warning-foreground" : calm;
@@ -125,7 +129,7 @@ function AccountLimits({
   );
 }
 
-/** The sidebar's limits row: the fullest limit of each subscription, and all of them on click. */
+/** The sidebar's limits row: the fullest limit of each account, and all of them on click. */
 export function SidebarLimits() {
   const gt = useGT();
   const m = useMessages();
@@ -149,12 +153,10 @@ export function SidebarLimits() {
       (entry) => entry.driver === provider.driver && entry.enabled && entry.installed,
     );
     if (own.length === 0 && !server) return [];
-    const windows = own.flatMap((account) => account.limits.windows);
     return [
       {
         ...provider,
         accounts: own,
-        fullest: windows.length > 0 ? Math.max(...windows.map(usedPercentOf)) : null,
         notice:
           own.length > 0
             ? null
@@ -205,16 +207,24 @@ export function SidebarLimits() {
               <T context="button that lists the usage limits of the subscriptions">Limits</T>
             </span>
             <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums">
-              {providers.map(({ driver, name, Icon, fullest }) => (
+              {providers.map(({ driver, name, Icon, accounts: own }) => (
                 <span
                   key={driver}
-                  className={cn(
-                    "flex items-center gap-0.5",
-                    levelClassName(fullest ?? 0, "text-sidebar-muted-foreground"),
-                  )}
+                  className="flex items-center gap-0.5 text-sidebar-muted-foreground"
                 >
                   <Icon role="img" aria-label={name} className="size-3" />
-                  {fullest === null ? "–" : `${fullest}%`}
+                  {own.length === 0 ? "–" : null}
+                  {own.map((account, index) => {
+                    const fullest = fullestPercentOf(account);
+                    return (
+                      <Fragment key={account.key}>
+                        {index > 0 ? <span className="opacity-50">·</span> : null}
+                        <span className={levelClassName(fullest ?? 0, "")}>
+                          {fullest === null ? "–" : `${fullest}%`}
+                        </span>
+                      </Fragment>
+                    );
+                  })}
                 </span>
               ))}
             </span>
