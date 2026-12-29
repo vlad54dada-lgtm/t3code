@@ -206,7 +206,8 @@ export function SidebarLimits() {
             <span className="min-w-0 flex-1 truncate font-medium text-sidebar-foreground">
               <T context="button that lists the usage limits of the subscriptions">Limits</T>
             </span>
-            <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums">
+            {/* No percent signs: with three accounts they push the label out of a narrow sidebar. */}
+            <span className="flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums">
               {providers.map(({ driver, name, Icon, accounts: own }) => (
                 <span
                   key={driver}
@@ -219,9 +220,7 @@ export function SidebarLimits() {
                     return (
                       <Fragment key={account.key}>
                         {index > 0 ? <span className="opacity-50">·</span> : null}
-                        <span className={levelClassName(fullest ?? 0, "")}>
-                          {fullest === null ? "–" : `${fullest}%`}
-                        </span>
+                        <span className={levelClassName(fullest ?? 0, "")}>{fullest ?? "–"}</span>
                       </Fragment>
                     );
                   })}
