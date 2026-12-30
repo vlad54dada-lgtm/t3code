@@ -10,7 +10,7 @@ import { formatResetsIn, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
 import { GaugeIcon } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 
 import { usePrimarySettings } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
@@ -73,16 +73,19 @@ function LimitWindow({ window, now }: { window: ServerProviderUsageWindow; now: 
           {gt`${{ used }}% used`}
         </span>
       </div>
-      <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-foreground/10">
-        <div
-          className={cn(
-            "h-full rounded-full bg-current",
-            levelClassName(used, "text-foreground/70"),
-          )}
-          style={{ width: `${used}%` }}
-        />
-      </div>
-      {resetsIn ? (
+      {/* An untouched window stays one line, so several accounts fit without scrolling. */}
+      {used > 0 ? (
+        <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-foreground/10">
+          <div
+            className={cn(
+              "h-full rounded-full bg-current",
+              levelClassName(used, "text-foreground/70"),
+            )}
+            style={{ width: `${used}%` }}
+          />
+        </div>
+      ) : null}
+      {used > 0 && resetsIn ? (
         <div className="flex justify-between gap-3 text-xs text-muted-foreground tabular-nums">
           <span>{resetsIn}</span>
           <span>{resetsAt}</span>
@@ -142,6 +145,7 @@ export function SidebarLimits() {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [refreshing, setRefreshing] = useState(false);
+  const popupRef = useRef<HTMLDivElement>(null);
 
   const accounts = collectLimitAccounts(presentations);
   const servers = [...presentations.values()].flatMap(
@@ -201,34 +205,46 @@ export function SidebarLimits() {
             void refresh(true);
           }}
         >
-          <PopoverTrigger render={<SidebarMenuButton variant="outline" />}>
+          <PopoverTrigger
+            render={<SidebarMenuButton variant="outline" className="h-auto min-h-8" />}
+          >
             <GaugeIcon />
-            <span className="min-w-0 flex-1 truncate font-medium text-sidebar-foreground">
-              <T context="button that lists the usage limits of the subscriptions">Limits</T>
-            </span>
-            {/* No percent signs: with three accounts they push the label out of a narrow sidebar. */}
-            <span className="flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums">
-              {providers.map(({ driver, name, Icon, accounts: own }) => (
-                <span
-                  key={driver}
-                  className="flex items-center gap-0.5 text-sidebar-muted-foreground"
-                >
-                  <Icon role="img" aria-label={name} className="size-3" />
-                  {own.length === 0 ? "–" : null}
-                  {own.map((account, index) => {
-                    const fullest = fullestPercentOf(account);
-                    return (
-                      <Fragment key={account.key}>
-                        {index > 0 ? <span className="opacity-50">·</span> : null}
-                        <span className={levelClassName(fullest ?? 0, "")}>{fullest ?? "–"}</span>
-                      </Fragment>
-                    );
-                  })}
-                </span>
-              ))}
+            {/* The numbers take a second line once the sidebar cannot fit every account beside the label. */}
+            <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+              <span className="font-medium text-sidebar-foreground">
+                <T context="button that lists the usage limits of the subscriptions">Limits</T>
+              </span>
+              <span className="flex items-center gap-1 text-xs font-medium tabular-nums">
+                {providers.map(({ driver, name, Icon, accounts: own }) => (
+                  <span
+                    key={driver}
+                    className="flex items-center gap-0.5 text-sidebar-muted-foreground"
+                  >
+                    <Icon role="img" aria-label={name} className="size-3" />
+                    {own.length === 0 ? "–" : null}
+                    {own.map((account, index) => {
+                      const fullest = fullestPercentOf(account);
+                      return (
+                        <Fragment key={account.key}>
+                          {index > 0 ? <span className="opacity-50">·</span> : null}
+                          <span className={levelClassName(fullest ?? 0, "")}>{fullest ?? "–"}</span>
+                        </Fragment>
+                      );
+                    })}
+                  </span>
+                ))}
+              </span>
             </span>
           </PopoverTrigger>
-          <PopoverPopup side="top" align="start" width="md" sideOffset={8}>
+          {/* The refresh button is disabled while opening, and focus on the last button would scroll past the accounts. */}
+          <PopoverPopup
+            ref={popupRef}
+            initialFocus={popupRef}
+            side="top"
+            align="start"
+            width="md"
+            sideOffset={8}
+          >
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <PopoverTitle>
